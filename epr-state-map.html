@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where EPR Laws Stand by State (2026)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+.eprmap{
+  --navy:#0a2c5e;
+  --navy-dark:#06203f;
+  --green:#2ecf9f;
+  --green-dark:#20ac81;
+  --pill-green:#d5f6ea;
+  --orange:#e8681f;
+  --orange-dark:#cf4d0d;
+  --pale:#dceaf7;
+  --pale-dark:#c2dbf1;
+  --stroke:#a9c9e8;
+  --mint:#c8f3df;
+  --tab-off:#f0f2f4;
+  --muted:#8b929b;
+  --ink:#0a2c5e;
+  --card-bg:#f7f7f5;
+  --card-ink:#141a22;
+  --pill-adopted:rgba(0,78,189,.6);
+  --pill-progress:#fce3d5;
+  --pill-none:#e6ebf1;
+  --dash:#8ba3c4;
+  --link:#003581;
+  --cbase:clamp(9.2px,.80vw,11.5px);  /* hover card scale — one number drives the whole card */
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  font-family:var(--sans);
+  color:var(--ink);
+  background:#fff;
+  padding:clamp(12px,1.8vw,22px);
+  position:relative;
+  display:flex;flex-direction:column;
+  -webkit-font-smoothing:antialiased;
+  width: 75%;
+  margin: 0 auto;
+}
+.eprmap *{box-sizing:border-box}
+
+/* ---- controls ---- */
+.eprmap-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;width:100%}
+.eprmap-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.eprmap-tab{
+  font-family:var(--mono);font-size:12.5px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;
+  border:0;border-radius:8px;padding:10px 14px;cursor:pointer;
+  background:var(--tab-off);color:var(--muted);transition:background .15s ease,color .15s ease;
+}
+.eprmap-tab:hover{color:var(--ink)}
+.eprmap-tab[aria-pressed=true]{background:var(--mint);color:var(--ink)}
+.eprmap-tab:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.eprmap-search{position:relative;flex:1 1 230px;min-width:0}
+.eprmap-search>svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:var(--navy);fill:none;stroke-width:2}
+.eprmap-search input{
+  width:100%;font-family:var(--sans);font-size:15px;color:var(--ink);
+  padding:12px 40px 12px 44px;border:1.5px solid #2f78c4;border-radius:10px;background:#fff;
+}
+.eprmap-search input::placeholder{color:#9aa3ad}
+.eprmap-search input:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(47,120,196,.15)}
+.eprmap-clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;padding:6px;display:none}
+.eprmap-search.has-value .eprmap-clear{display:block}
+
+/* ---- legend ---- */
+.eprmap-legend{
+  display:flex;flex-wrap:wrap;gap:8px 26px;justify-content:flex-start;
+  margin:16px 0 4px;padding:0;list-style:none;
+  font-family:var(--mono);font-size:13px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;
+}
+.eprmap-legend li{display:flex;align-items:center;gap:10px}
+.eprmap-legend i{width:9px;height:9px;border-radius:50%;flex:none}
+.eprmap-legend .k-adopted i{background:var(--navy)}
+.eprmap-legend .k-progress i{background:var(--orange)}
+.eprmap-legend .k-assessed i{background:var(--green)}
+.eprmap-legend .k-none i{background:var(--pale)}
+
+/* ---- map ---- */
+.eprmap-stage{display:flex;justify-content:flex-end;width:100%;flex:0 0 auto}
+.eprmap-col{width:50%;min-width:0;display:flex;flex-direction:column}
+.eprmap-figure{position:relative;margin:0;flex:1 1 auto;min-height:0}
+.eprmap-svg{width:100%;height:auto;display:block;max-height:46dvh}
+.eprmap-svg path.st{
+  fill:var(--pale);stroke:var(--stroke);stroke-width:.9;stroke-linejoin:round;
+  cursor:pointer;transition:fill .15s ease,opacity .15s ease;
+}
+.eprmap-svg path.st[data-s=adopted]{fill:var(--navy);stroke:#fff;stroke-width:.7}
+.eprmap-svg path.st[data-s=progress]{fill:var(--orange);stroke:#fff;stroke-width:.7}
+.eprmap-svg path.st[data-s=assessed]{fill:var(--green);stroke:#fff;stroke-width:.7}
+.eprmap-svg path.st:hover{fill:var(--pale-dark)}
+.eprmap-svg path.st[data-s=adopted]:hover{fill:var(--navy-dark)}
+.eprmap-svg path.st[data-s=progress]:hover{fill:var(--orange-dark)}
+.eprmap-svg path.st[data-s=assessed]:hover{fill:var(--green-dark)}
+.eprmap-svg g.state.muted path.st{opacity:.22}
+.eprmap-svg g.state.hit path.st{stroke:var(--navy);stroke-width:1.8}
+.eprmap-svg g.state:focus{outline:none}
+.eprmap-svg g.state:focus-visible path.st{stroke:var(--navy);stroke-width:2.2}
+
+/* ---- hover layer: dashed connector + card ---- */
+.eprmap-hover{position:absolute;inset:0;pointer-events:none;z-index:6}
+.eprmap-hover[hidden]{display:none}
+.eprmap-seg{position:absolute;opacity:0}
+.eprmap-seg.h{border-top:2px dashed var(--dash);height:0;transform:scaleX(0);transition:transform .18s ease-out,opacity .1s linear}
+.eprmap-seg.v{border-left:2px dashed var(--dash);width:0;transform:scaleY(0);transition:transform .16s ease-out,opacity .1s linear}
+.eprmap-hover.on .eprmap-seg{opacity:1}
+.eprmap-hover.on .eprmap-seg.h{transform:scaleX(1)}
+.eprmap-hover.on .eprmap-seg.v{transform:scaleY(1)}
+.eprmap-hover.on .eprmap-seg.s2{transition-delay:.17s}
+.eprmap-hover.on .eprmap-seg.s3{transition-delay:.32s}
+.eprmap-arrow{
+  position:absolute;width:0;height:0;opacity:0;
+  border-top:6px solid transparent;border-bottom:6px solid transparent;
+  transition:opacity .14s ease .42s;
+}
+.eprmap-hover.on .eprmap-arrow{opacity:1}
+.eprmap-arrow.right{border-left:8px solid var(--dash)}
+.eprmap-arrow.left{border-right:8px solid var(--dash)}
+
+.eprmap-card{
+  position:absolute;font-size:var(--cbase);width:21em;
+  background:rgba(247,247,245,.6);
+  -webkit-backdrop-filter:blur(0px) saturate(1);
+  backdrop-filter:blur(0px) saturate(1);
+  border:1px solid rgba(255,255,255,.55);border-radius:1.15em;
+  box-shadow:0 14px 34px rgba(10,44,94,.13);
+  padding:1.4em 1.55em 1.25em;color:var(--card-ink);
+  opacity:0;transform:translateY(8px) scale(.985);
+  transition:opacity .2s ease .42s,
+             transform .24s cubic-bezier(.2,.7,.3,1) .42s,
+             -webkit-backdrop-filter .32s ease .42s,
+             backdrop-filter .32s ease .42s;
+}
+.eprmap-hover.on .eprmap-card{
+  opacity:1;transform:translateY(0) scale(1);
+  -webkit-backdrop-filter:blur(14px) saturate(1.4);
+  backdrop-filter:blur(14px) saturate(1.4);
+}
+/* no-activity states: name only, no connector, no delay */
+.eprmap-card.name-only{width:auto;white-space:nowrap;padding:.85em 1.2em;border-radius:.8em}
+.eprmap-card.name-only h4{margin:0;font-size:1.08em;letter-spacing:.13em}
+.eprmap-hover.bare .eprmap-seg,.eprmap-hover.bare .eprmap-arrow{display:none}
+.eprmap-hover.bare .eprmap-card{transition-delay:0s,0s,.06s,.06s}
+.eprmap-card h4{
+  font-family:var(--mono);font-size:1.35em;font-weight:500;letter-spacing:.15em;
+  text-transform:uppercase;margin:0 0 .85em;line-height:1.12;color:#111820;
+}
+.eprmap-pill{
+  display:inline-block;font-size:.92em;line-height:1;padding:.62em 1.1em;border-radius:999px;
+  background:var(--pill-none);color:#16233a;
+}
+.eprmap-card[data-s=adopted] .eprmap-pill{background:var(--pill-adopted);color:#fff}
+.eprmap-card[data-s=progress] .eprmap-pill{background:var(--pill-progress)}
+.eprmap-card[data-s=assessed] .eprmap-pill{background:var(--pill-green)}
+.eprmap-card p:not(.eprmap-when){margin:1em 0 0;font-size:1em;line-height:1.42;color:#141a22}
+.eprmap-card p.eprmap-when{display:flex;align-items:center;gap:.6em;margin:1em 0 0;font-size:.84em;font-weight:300;line-height:1.35;color:var(--link)}
+.eprmap-when svg{width:1.05em;height:1.05em;flex:none;stroke:var(--link);fill:none;stroke-width:1.6}
+
+/* ---- detail on click ---- */
+.eprmap-slider{display:none;align-items:center;gap:4px;margin:12px 0 0}
+.eprmap-nav{
+  flex:none;width:24px;height:24px;padding:0;border:0;background:none;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;color:var(--navy);
+  transition:opacity .15s ease;
+}
+.eprmap-nav svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.eprmap-nav[disabled]{opacity:.2;cursor:default}
+.eprmap-picker{
+  display:none;flex:1 1 auto;min-width:0;gap:6px;overflow-x:auto;margin:0;padding:2px 0 6px;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;
+}
+.eprmap-picker::-webkit-scrollbar{display:none}
+.eprmap-pick{
+  flex:none;display:flex;align-items:center;gap:7px;cursor:pointer;
+  font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+  background:#fff;border:1px solid #dbe4ee;border-radius:999px;padding:9px 13px;color:var(--ink);
+}
+.eprmap-pick i{width:7px;height:7px;border-radius:50%;flex:none;background:var(--pale)}
+.eprmap-pick[data-s=adopted] i{background:var(--navy)}
+.eprmap-pick[data-s=progress] i{background:var(--orange)}
+.eprmap-pick[data-s=assessed] i{background:var(--green)}
+.eprmap-pick[aria-pressed=true]{background:var(--mint);border-color:var(--mint)}
+.eprmap-hint{margin:10px 0 0;flex:0 0 auto;font-family:var(--mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);text-align:center}
+.eprmap-detail{
+  position:relative;margin-top:10px;border-top:1px solid #e4ebf3;padding-top:46px;
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(16px,2.4vw,40px);
+  flex:0 0 auto;width:100%;
+}
+.eprmap-detail[hidden]{display:none}
+.eprmap-detail h3{font-family:var(--mono);font-size:19px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin:0 0 10px}
+.eprmap-badge{
+  display:inline-flex;align-items:center;gap:8px;font-size:12.5px;
+  padding:7px 14px;border-radius:999px;background:var(--pill-none);color:#16233a;
+}
+.eprmap-detail[data-s=adopted] .eprmap-badge{background:var(--pill-adopted);color:#fff}
+.eprmap-detail[data-s=progress] .eprmap-badge{background:var(--pill-progress)}
+.eprmap-detail[data-s=assessed] .eprmap-badge{background:var(--pill-green)}
+.eprmap-lede{font-size:14.5px;line-height:1.6;color:#3d4a5c;margin:14px 0 0;max-width:58ch}
+.eprmap-lede a{color:var(--link);text-underline-offset:2px}
+.eprmap-facts{margin:18px 0 0;font-size:13.5px;line-height:1.55}
+.eprmap-facts dt{font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px}
+.eprmap-facts dd{margin:0;color:#2c384a}
+.eprmap-time{list-style:none;margin:0;padding:0}
+.eprmap-time li{display:grid;grid-template-columns:118px 1fr;gap:14px;padding:11px 0;border-bottom:1px solid #eaf0f6;font-size:13.5px;line-height:1.45;color:#2c384a}
+.eprmap-time li:first-child{border-top:1px solid #eaf0f6}
+.eprmap-time b{font-family:var(--mono);font-size:11.5px;font-weight:500;letter-spacing:.04em;color:var(--navy)}
+.eprmap-close{
+  position:absolute;top:10px;right:0;z-index:2;
+  display:inline-flex;align-items:center;justify-content:center;
+  width:34px;height:34px;padding:0;border:0;border-radius:8px;cursor:pointer;
+  background:var(--navy);color:#fff;font-family:var(--sans);font-size:17px;line-height:1;
+  transition:background .15s ease;
+}
+.eprmap-close:hover{background:var(--navy-dark);color:#fff}
+.eprmap-close:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.eprmap-note{margin:12px 0 0;flex:0 0 auto;font-size:12px;line-height:1.55;color:var(--muted);max-width:78ch}
+
+/* ---- narrow screens: card sits under the map, no connector ---- */
+.eprmap.compact .eprmap-hover{position:static;pointer-events:auto}
+.eprmap.compact .eprmap-seg,.eprmap.compact .eprmap-arrow{display:none}
+.eprmap.compact .eprmap-card{position:static;width:100%;margin-top:16px;transition-delay:0s,0s}
+
+@media (max-width:700px){
+  .eprmap{max-height:none;overflow:visible}
+  .eprmap-col{width:100%}
+  .eprmap-svg{max-height:none}
+  .eprmap-detail{overflow:visible}
+  .eprmap{--cbase:9.6px}
+  .eprmap.compact .eprmap-card{width:100%;max-width:23em;margin:12px auto 0;background:rgba(247,247,245,.94)}
+  .eprmap-slider{display:flex}
+  .eprmap-picker{display:flex}
+  .eprmap-hint{display:none}
+}
+@media (max-width:880px){
+  .eprmap-detail{grid-template-columns:1fr;gap:20px}
+  .eprmap-search{flex:1 1 100%}
+  .eprmap-legend{gap:8px 20px;font-size:11.5px}
+  .eprmap-tab{font-size:11.5px;padding:10px 13px}
+}
+@media (prefers-reduced-motion:reduce){
+  .eprmap *{transition:none!important}
+  .eprmap-hover .eprmap-seg{transform:none!important;opacity:1}
+  .eprmap-hover.on .eprmap-card{transform:none}
+}
+</style>
+</head>
+<body style="margin:0;background:#fff">
+
+<section class="eprmap" id="eprmap">
+  <div class="eprmap-stage"><div class="eprmap-col">
+  <div class="eprmap-bar">
+    <div class="eprmap-tabs" id="eprmap-tabs" role="group" aria-label="Filter states">
+      <button class="eprmap-tab" type="button" data-f="all" aria-pressed="true">All states</button>
+      <button class="eprmap-tab" type="button" data-f="adopted" aria-pressed="false">Active laws</button>
+      <button class="eprmap-tab" type="button" data-f="progress" aria-pressed="false">In progress</button>
+    </div>
+    <div class="eprmap-search" id="eprmap-search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="eprmap-q" type="search" autocomplete="off" placeholder="search by state name" aria-label="Search by state name">
+      <button class="eprmap-clear" type="button" aria-label="Clear search">&times;</button>
+    </div>
+  </div>
+  <ul class="eprmap-legend">
+    <li class="k-adopted"><i></i>Adopted / Active <span data-n="adopted"></span></li>
+    <li class="k-progress"><i></i>Moving through legislature <span data-n="progress"></span></li>
+    <li class="k-assessed"><i></i>Currently being assessed <span data-n="assessed"></span></li>
+    <li class="k-none"><i></i>No activity</li>
+  </ul>
+
+  <figure class="eprmap-figure" id="eprmap-figure">
+    <svg class="eprmap-svg" id="eprmap-svg" viewBox="0 0 960 600" role="group" aria-label="US map of state packaging EPR laws"></svg>
+    <div class="eprmap-hover" id="eprmap-hover" hidden aria-hidden="true">
+      <div class="eprmap-seg h s1" id="seg1"></div>
+      <div class="eprmap-seg v s2" id="seg2"></div>
+      <div class="eprmap-seg h s3" id="seg3"></div>
+      <div class="eprmap-arrow" id="arrow"></div>
+      <div class="eprmap-card" id="eprmap-card"></div>
+    </div>
+  </figure>
+
+  <div class="eprmap-slider" id="eprmap-slider">
+    <button class="eprmap-nav" type="button" data-dir="-1" aria-label="Previous states"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button>
+    <div class="eprmap-picker" id="eprmap-picker" role="group" aria-label="Jump to a state"></div>
+    <button class="eprmap-nav" type="button" data-dir="1" aria-label="More states"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></button>
+  </div>
+  <p class="eprmap-hint" id="eprmap-hint">Hover a state for status, select it for the full requirements</p>
+  </div></div>
+  <div class="eprmap-detail" id="eprmap-detail" hidden aria-live="polite"></div>
+</section>
+
+<script>
+(function(){
+  var GEO = {"AL":{"n":"Alabama","d":"M662.9,468.7L662.9,468.7L662.9,468.7ZM657,368.6L657,368.4L700.9,364.7L713.1,408.2L719.7,420.2L717.1,423.3L716.4,429.6L718.8,436.1L718.5,443.2L720.8,446.8L674.6,451.6L674.2,454.4L678.7,458.1L679.9,463L677.4,466.5L673,467.3L670.2,464.4L667.9,458.8L666.2,466.6L661.5,466L657.5,434.2L658.4,391.9L658.9,370.7Z","c":[685,413]},"AK":{"n":"Alaska","d":"M167.6,517.2L167.6,517.2L167.6,517.2ZM166.3,530.5L166.3,530.5L166.3,530.5ZM163.6,532L163.6,532L163.6,532ZM162.9,532.1L162.9,532.1L162.9,532.1ZM162.3,531.9L162.3,531.9L162.3,531.9ZM162.5,538.9L162.5,538.9L162.5,538.9ZM161.6,533.7L161.6,533.7L161.6,533.7ZM161.3,523.3L161.7,522L162.1,522.2ZM160.5,533.8L160.5,533.8L160.5,533.8ZM159.3,524.6L159.3,524.6L159.3,524.6ZM156.6,540.1L157.6,539.9L158,538.3L158.6,538.5L159.4,536.4L160.7,535.9L160,537.4L162.1,537.9L161.7,539.4L159.7,539.2L159.6,539.9L158.3,540.7ZM156,530.4L156,530.4L156,530.4ZM153.7,550.2L153.7,550.2L153.7,550.2ZM152.9,551.3L154,550.7L154.5,551.6ZM151.3,545.2L151.9,544.2L153.5,543.1L154.4,543.2L154.8,544.2L154.6,542L155.4,541.4L156.9,541.7L156.5,540.9L158.7,541.1L158.7,541.7L160.3,540.8L161,542.4L160.4,542.2L160.3,543.5L161.6,543.3L160.9,544.8L159.3,544.2L159.9,545.1L159.4,545.9L158.3,545.4L157.8,546.6L158.8,546.8L156.7,547.3L154.5,549.8L153.7,549.8L154.9,548.4L154.4,548.3L155.1,546.8L153.1,549.1L152.3,548L152.2,546.7ZM151.1,552.1L152.2,550.8L152.8,551.2L151.4,552.3ZM147.2,556.5L147.8,555.8L147.8,557ZM143.1,554.8L143.1,554.8L143.1,554.8ZM142.9,553.6L142.9,553.6L142.9,553.6ZM140.9,551L140.9,551L140.9,551ZM138.5,552.3L138.5,552.3L138.5,552.3ZM134.2,555.8L134.2,555.8L134.2,555.8ZM133.2,555.4L133.2,555.4L133.2,555.4ZM132,562.5L132,562.5L132,562.5ZM132.2,556.2L132.2,556.2L132.2,556.2ZM131.4,562L131.4,562L131.4,562ZM130.7,563L130.7,563L130.7,563ZM130.7,560.2L131.3,559.8L131.2,561.3L130.7,561.2ZM129.8,562.8L129.8,562.8L129.8,562.8ZM129.8,561.1L129.8,561.1L129.8,561.1ZM128.9,559L128.9,559L128.9,559ZM128.1,561.9L128.9,561.2L129,560L130.1,560.2L129.8,560.8ZM130.4,534.4L130.4,534.4L130.4,534.4ZM128,558.2L128,558.2L128,558.2ZM130,534.4L130,534.4L130,534.4ZM125.8,558.8L126.5,558.2L127,558.8L127.1,560.3L125.9,559.9ZM127.4,534.8L127.6,534L129.1,533.3L128.2,535ZM123.4,559.3L123.4,559.3L123.4,559.3ZM122.3,559.2L122.3,559.2L122.3,559.2ZM121.3,559.8L121.7,559.4L122.7,560.1ZM118.9,560.9L119.8,560.7L119.3,561.7ZM126.2,497.7L127.2,497.5L127.2,498.1ZM116.8,564.1L116.9,563.8L118.7,564.8L118.2,565.1ZM116.4,556.8L116.4,556.8L116.4,556.8ZM107.9,564.6L107.9,564.6L107.9,564.6ZM106.3,565.1L106.3,565.1L106.3,565.1ZM105.2,565.1L105.2,565.1L105.2,565.1ZM104.7,565.3L104.7,565.3L104.7,565.3ZM104.5,563.7L105.7,564.2L104.9,564.8ZM102.6,564.2L103.2,563.7L104.4,564.8L102.7,564.9ZM102,565.2L102,565.2L102,565.2ZM105.9,519.4L107.8,519.9L108.7,519.1L109.9,519.1L110.8,518.7L110.9,519.6L112.3,520L111.9,521.7L112.2,522.9L110.5,522.9L109.8,523.6L109.1,522.8L108.4,522.6L106.1,520.6ZM94,568.6L95.9,568.1L96.3,568.3L97.4,567.1L98.7,566.6L97.8,565.6L98.4,564.8L100.2,564.7L100.7,565.6L101.3,564.9L101.9,565.6L100.2,566.9L102.2,566.2L101.3,567.3L100,567.5L98.9,568.7L97.3,568.5L94.9,569.3ZM111.9,479.8L112.5,479.4L114.7,478.7L117.4,477.3L119.7,476.3L121.7,475.7L124.1,475.2L125.5,475.4L125.9,475.8L125,478.3L125.4,479.3L128.4,479.5L129.4,480.1L130.2,479.8L131,480.3L132.1,478.8L133.7,479.1L133.4,478.3L132.3,477.7L131.1,478L131.3,476.7L130.4,475.1L129.8,475L129.5,474L130.4,473.5L131.2,474.8L130.9,475.7L132.1,477.4L132.9,477.2L131.5,475.3L132.3,473.6L132,472.9L129.9,473.2L126.6,471.6L126.6,469.9L126.3,468.5L123.2,464.5L121.8,463.6L121,462.2L119.9,461.5L120.9,461.1L121.5,460.1L121.9,457.9L124.2,458.5L127.1,458.4L129.2,457.2L130.2,456.1L130.7,454L131.3,452.6L133.3,450.1L134.6,449.3L136,449.7L137.3,449.2L138.9,448.1L140.5,446.5L141.7,446L142.2,446.6L142.9,446.7L144.4,446.5L145.8,445.8L147.6,443.4L148.3,443.4L150.5,444.4L150.7,445L149.5,445.8L149.6,446.7L150.3,446.8L150.6,446L151.5,445.4L151.8,444.6L152.8,445.4L152.9,446.9L153.9,447.3L154.6,446.4L156.2,446.2L157.8,446.4L158.7,446.8L158.1,447.8L158.3,448.4L160.1,448.7L159.7,449.6L160.5,449.6L161.5,449.9L161.9,449.4L163,449.1L163.4,449.6L165.6,448.7L167.4,449.4L167.8,449.2L168.5,450L168.9,449.7L169.9,450.1L170.3,450.6L171.6,450.8L172.3,450.5L174.9,450.3L176.1,451.2L177.4,451.5L178.2,451.3L178.5,450.8L180.6,449.7L181.4,449.5L182.8,450.1L186.6,451.9L187.7,452.1L198.7,507.5L201,519.1L202.8,519.3L202.9,518.7L204.8,519.2L205.6,517.9L207.7,517.3L207.7,519.3L209.8,520.1L210.6,521.2L214.9,523.9L216.1,526.2L217.9,523.8L218.8,523.5L218.9,522.6L218.6,521.3L219.2,521.1L218.8,520.2L220.1,519.4L221.5,517.9L223.5,519.2L223.7,520.2L224.4,521.1L225.4,521L227,522.2L227.8,523.3L229.6,523.7L231.9,525.3L231.7,525.7L233.3,527L238.9,532.4L238.7,533.4L240,533.3L240.1,534.6L241.3,534.8L241.9,536.1L242.8,535.7L245.2,536.5L246.5,536.3L248,536.7L248.4,537.4L249.7,537.1L250.4,537.8L250.4,539.5L251,540.8L252.3,542.6L251.9,545.6L251,547.5L249.7,547.2L248.9,545.4L248.2,544.8L248.6,543.9L248.2,542.2L247.4,540.8L246.7,540.4L247.9,542L248.2,544.1L247.9,544.9L246.8,545L244.6,544.1L244.7,542.7L244.2,540.9L244,543.9L243,543.6L242.5,542.9L242.8,541.8L242.3,541L241.6,542L240.6,540.7L239.7,540.7L239.4,539.9L239.9,538.8L240.6,538.6L240.1,537.7L240.8,537.6L239,536.8L238.8,536L237.8,535.7L236.5,534.6L234.2,534.2L234,532.9L232.5,530.6L234.5,531L232.7,530.1L232.1,530.1L230.3,528.7L229.7,527.1L229.6,527.8L227.7,528L226.6,526.5L224.6,524.3L223.9,522.8L222.8,521.5L222,521.9L223.3,522.9L223.6,524L225.1,526L226.3,528.9L225.4,528.8L224.5,527.8L222.7,528.4L222.3,526.7L221.2,525.5L220.8,526.1L218.1,525.3L218,525.8L219.4,525.9L221,526.7L222.2,528.6L220.5,530.3L218.9,529.4L218.3,529.5L215.8,528.4L214.6,527.5L214.4,526.9L212.8,525.9L208.1,524.5L206.3,523.7L207.1,523L206.6,521.1L206.6,519.9L206.1,521.6L204.4,523L202.2,523L200.1,522.5L200.5,521.5L199.4,522L195.9,521.7L194.5,521.9L190,523.3L188.8,525L189.2,523.8L190.5,522.9L189.4,522.1L187.2,522L187.2,520.4L185.9,521.5L184,520.6L182.6,520.8L182.8,521.5L180.7,522.4L180.9,520.8L181.4,520.9L183.7,519.7L181.9,519.5L182.7,518.7L181.2,519.4L180.3,519L181.8,518.3L180.8,518.5L180,517.5L180.3,516.2L179.2,517.7L178.8,516.4L178.5,517.8L177.8,518.3L177.2,516.9L177.1,518.4L176.6,518.8L175.1,519L176.2,516.2L175.3,517.6L174.9,517.1L174.4,519.4L175.3,519.5L174.7,521.5L175.5,520.6L176.1,521.6L175.6,523.2L176.8,524.4L176.1,525.4L175.3,525.5L174.9,524L174.6,525.5L172.1,525.4L171.2,526.4L171.4,525.5L171,524.4L170.9,525.9L170.4,527.3L169.9,525.8L170,528.1L169.3,527.9L167.9,529.8L167.9,528.6L167,529.8L166.4,529.8L165.5,531.3L164.4,531.5L164,531L163.3,531.9L161.9,531.3L162.2,530L164.4,528.7L165.4,527.2L163.6,528.4L162.2,527.4L162.7,525.5L163.7,524.1L164.2,521.7L163.6,520.4L164.9,519.8L167.1,517.9L167.8,518.9L168.6,519.1L169.3,518.3L171.7,518.8L169.4,517.9L168.2,517L169.4,515.2L170.3,514.7L169.6,514.4L168.7,515.3L168.4,516.4L166.7,516.4L166,516.1L164.8,517L164.4,518L163.2,518.3L162.2,519.4L162,520.4L160.4,522.1L160.7,522.9L159.6,524.2L158.9,524.1L159.6,525.3L158.7,526.8L157.9,527.1L157.8,528.1L156.3,528.5L155.5,529.8L153.9,530.6L153.4,532.2L156.6,533.5L157,534.2L156.6,535.1L155.6,536.1L154.7,536.2L154.1,537.1L154.3,537.8L153.5,539.6L152.6,540.2L150.5,540.5L150.1,541.6L149.1,541.8L149,542.7L148.3,542.1L147.5,543.8L146.3,543.7L146.4,544.6L145.7,544.3L144.3,545.6L145.1,545.3L145.1,546.4L144.2,547.9L142.8,547.9L141.5,549.3L140.8,548.6L140,549.7L138.6,550.6L138.7,551.4L136.9,551.2L136.2,552.2L137.6,553.1L136.1,554L135.9,554.8L131.8,555.4L131.5,556.8L130.6,557.4L131.3,555.7L130.5,555.3L127.9,556.9L127.3,557.8L125.9,557.3L124.3,558.4L123.2,558.2L124,556.4L122.9,556.4L122.5,557.8L121.1,559.8L120.2,559.4L120.1,560.1L118.9,560L118.9,558.5L118,558.6L118.5,559.3L118.4,560.5L117.3,560.7L116.4,559.2L115.7,559.6L116.4,560.4L114.9,561.3L113.8,562.5L112.9,562.2L111,562.3L110.4,563.1L109.1,563.4L108.3,563.1L108.2,561.7L109.1,561.4L110.6,559.7L110.9,560L113,559.2L114.5,559.4L114.8,560.8L115.2,560.7L115.5,559L117.3,558.8L117.4,558.2L118.5,557.4L120.3,555.4L122.4,554.2L125.2,553.6L126.5,553.6L125.9,555.1L126.3,555.8L126.5,554.7L127.7,555L128.5,555.8L128.8,555.3L127.4,554.1L128.6,552L130.9,550.3L134.5,548.3L135.6,548.8L135.9,547.1L137,545.6L139.9,543.4L140.5,539.3L141.3,539L140.7,538.2L141.2,536.5L142.7,535.1L143.3,533.2L142.6,533.9L138.6,535.6L137.1,534.1L137.5,532.7L136.4,533.6L135.9,534.8L136.4,536.4L136,536.9L135.1,536.8L134.1,534.4L132.8,532.8L132,533.9L130.6,532.5L130.7,531.6L128.9,532.6L126.6,533.6L126.4,534.2L124.9,534.8L124.3,534L125,533.2L125.1,531.8L124.4,529.4L125.9,528L124.8,524.5L124,522.8L123.4,523.9L121.2,524.6L119,524.8L117.4,524.3L117.3,522.9L116.7,522.4L115.8,520.6L114.4,519.4L115.1,518.9L113.6,518.3L115.4,517.3L115.4,516.2L114.9,515.7L115.8,515.1L114.8,513.8L113.8,514.3L113.8,512.9L113.1,512.6L113,511.7L113.6,511.3L113.1,510.8L112.3,510.9L112.5,510.1L113.7,510L112.9,508.8L114.5,508.8L114.2,507.9L114.7,506.7L118.2,503.2L118.2,502.5L119.3,500.3L120.2,499.6L121.5,499.4L122.4,499.9L123.6,501.4L124.5,501.4L125.9,500.3L127.4,498.6L129.6,499.1L131.1,498.9L132.5,497L132.2,494.7L132.2,493.6L131.4,492.3L130.7,492.1L131.2,491.3L132.3,491.7L133.1,490.9L133.2,490.2L132.1,488.5L131.4,489.5L130.5,489.3L128.8,489.9L127.5,490.9L126.6,492.3L126.5,491L125.7,489.8L125.2,490.1L126,491.1L125.2,491L124.3,490.2L121.7,489.9L119.7,490.4L116.1,488.7L115.6,487.5L115.9,486.4L114.9,484.3L115.6,484.6L116.7,483.6L116.4,483.2L113.7,482.1L112,480.4ZM88.1,570.7L89.6,569.7L89.9,568.7L91.6,568L92.2,567L93.7,566.7L94.6,567.2L94.2,568.1L92.1,568.8L90.8,570ZM87,571.1L87,571.1L87,571.1ZM85.3,569.2L85.3,569.2L85.3,569.2ZM91.4,543.2L92.6,543.7L91.8,543.9ZM85.4,568.4L85.4,568.4L85.4,568.4ZM84,569.8L85.1,569.7L85.1,570.6ZM83.6,569.3L83.6,569.3L83.6,569.3ZM83,570.5L83,570.5L83,570.5ZM89.9,538.7L89.9,538.7L89.9,538.7ZM80,570.7L80.8,570.2L81,570.9ZM78.6,570.4L78.6,570.4L78.6,570.4ZM77.7,570.9L77.7,570.9L77.7,570.9ZM97,492.1L97.7,490.5L97.9,491.3L99.9,492.7L101.5,492.1L102.6,493L102.5,493.9L103.9,495.2L106.5,496.4L105.7,497.3L104,496.9L102.8,498.2L102.5,497.1L101.1,495.2L99.8,493.8L99,493.6L97.7,494.1L96.9,493.4ZM71.7,570.7L72.6,570.3L72.5,571.1ZM86.8,512.4L87.4,512.6L89.3,514.6L87.7,513.8ZM87.1,511L87.1,511L87.1,511ZM65.2,570L67.1,570.5L68.1,571.2L69.8,571.7L67.4,571.5L65.5,570.7ZM59.4,569L60.9,569.2L64.3,569.1L64.2,568.3L65.2,567.8L65.8,568.9L64.6,569.4L65,570L63.8,569.8L61.9,569.9ZM58.5,569L58.5,569L58.5,569ZM58.9,567.6L58.9,567.6L58.9,567.6ZM57.5,568.8L57.5,568.8L57.5,568.8ZM56.6,568.4L56.6,568.4L56.6,568.4ZM55.8,567.3L56.7,567.9L55.6,568.3ZM55,569L56.3,568.8L55.2,569.5ZM51.3,569.2L52.6,568.2L53.1,567.2L53.9,567.3L53.6,568.4L54.9,568.6L54.6,569.5L53.8,569.2L52.1,569.6ZM50,566.5L50,566.5L50,566.5ZM48.4,567.6L50.9,567.6L51.7,567.3L50.8,568.4ZM46.7,565.6L47.9,565.8L48.3,566.8L47.4,567.1ZM44,566.6L44,566.6L44,566.6ZM43.2,566.6L43.2,566.6L43.2,566.6ZM43.7,565.1L43.7,565.1L43.7,565.1ZM42.1,567.7L42.1,567.7L42.1,567.7ZM41.2,568.1L41.2,568.1L41.2,568.1ZM37.3,561L38.5,561.6L37.5,562ZM32.7,561.8L32.7,561.8L32.7,561.8ZM33,559.1L33,559.1L33,559.1ZM31.7,559.8L31.7,559.8L31.7,559.8ZM31.7,558.1L31.7,558.1L31.7,558.1ZM27.6,557.4L29,557.3L28,558ZM23.6,551.7L23.6,551.7L23.6,551.7ZM17.6,545.7L17.6,545.7L17.6,545.7ZM17.2,545.3L17.2,545.3L17.2,545.3ZM17,545L17,545L17,545ZM13.7,546.3L15.1,546.2L15,547.4ZM12,541L12.9,540.9L14.7,542L15.4,543.7L12.9,542.7L12.7,541.4ZM247.9,545.7L247.9,545.7L247.9,545.7ZM247.3,547.1L248,546.4L248,547.5ZM246.7,547.3L246.7,547.3L246.7,547.3ZM246.4,546.7L246.2,544.9L247.2,545.3L247.5,546.5ZM244.7,544.7L245.8,544.8L245.8,546.2ZM239.6,537.7L239.6,537.7L239.6,537.7ZM239.7,538.6L239.7,538.6L239.7,538.6ZM239.1,538L239.1,538L239.1,538ZM241.6,548.8L241.6,548.8L241.6,548.8ZM238.2,540.2L238.2,540.2L238.2,540.2ZM237.8,539.4L238.1,538.5L239.4,538.6L239.5,539.5L238.8,540ZM238.9,546.2L238.9,546.2L238.9,546.2ZM239.2,550.4L239.2,550.4L239.2,550.4ZM237.1,545.2L237.1,545.2L237.1,545.2ZM236.8,545L236.8,545L236.8,545ZM236.9,546.6L237.6,546.4L238.2,545.3L238.8,545.4L238.6,546.6L237.7,547.5L237.6,546.6ZM235.7,543.1L236.3,541.4L235.7,541.2L235.8,540.1L237.5,539.8L239.2,541.5L240.4,541.9L241.7,543.4L243.4,544.5L241.7,544.1L243.6,545.2L243.8,546.2L244.3,545.6L244.8,546.2L244.6,547.7L245.1,547.2L245.7,549.6L243.6,549.6L244.1,548.9L242.8,548.5L242.4,547.1L241.9,547.5L242.1,548.5L241.3,548.4L240.9,547.2L240.1,547.2L241.8,549.4L242.3,548.8L243.2,549.8L243.2,550.6L242.3,550.7L240.6,549.3L239.7,547.5L238.9,547.9L239.9,546L238.8,545.1L236.6,544.2L237,543.7L236.9,542.3L236.3,543.5ZM232.5,533.8L232.5,533.8L232.5,533.8ZM235.3,543.6L235.3,543.6L235.3,543.6ZM233.7,544.1L233.7,544.1L233.7,544.1ZM231.5,537.6L231.9,536.8L233.6,537L232.5,535.9L233,535.2L235.3,535.2L236.1,534.9L237.2,536L239.3,537.2L238.4,538.1L237.1,538.3L237,538.9L236.1,538.9L235.3,539.5L234.8,538.9L234.9,542.4L234.4,543.2L233.7,542.5L233,540.9L233,539.6L232.5,539.5ZM226.2,527.3L228.1,528.3L229.6,528.1L229.7,528.7L231.4,530.3L231.6,531.1L230,530L232.3,532.6L232.2,533.9L230.8,536.4L230.4,536.5L229.8,535.2L230.2,533.8L228.4,531.8L228.3,531L226.7,528.5ZM225.7,526.5L225.7,526.5L225.7,526.5ZM223.5,523.3L223.5,523.3L223.5,523.3ZM225.6,535.4L226.2,533.7L227.8,534.3L228.7,534.1L229,535.3L230.9,538.7L232,542.7L231.3,542.4L229.7,540.5L228.2,539.3L227.5,539.3L227.6,537.4L226.9,537.1L227.1,535.9L226.4,536.2ZM223.4,528.3L223.4,528.3L223.4,528.3ZM225.2,536.4L225.4,535.6L226.5,536.3L226.5,537.8L225.7,538.2L225.8,537.2ZM221.4,527.1L221.4,527.1L221.4,527.1ZM222,529.4L222,529.4L222,529.4ZM221.1,532.3L220.9,531.2L222.8,529.8L223.4,529L224.9,529.7L226.9,529.8L227.1,531L228.6,533.5L227.7,534L225.4,533.1L225.8,534.4L225.5,535.4L224.7,535.3L223.1,534.3L222.1,532.8ZM184.4,521.3L184.4,521.3L184.4,521.3ZM183.1,521.3L183.1,521.3L183.1,521.3ZM178,518.2L178,518.2L178,518.2ZM177.5,520L177.5,520L177.5,520ZM177.8,522.9L177.8,522.9L177.8,522.9ZM176.6,526.5L177.3,524.8L178.3,523.9L179.2,521.8L179.8,522.6L178.1,525.3L178.5,525.6ZM176.2,523.1L176.6,521.4L177.4,520.5L177,523.7ZM175.6,519.6L175.6,519.6L175.6,519.6Z","c":[160,497]},"AZ":{"n":"Arizona","d":"M199,389.9L202.5,389.8L203.7,384.2L200.7,382.3L201.7,375.7L205.1,373.7L206.8,370.5L207.1,365.5L209.4,362.6L215.2,360L212.5,355.4L211.4,349.5L209.3,345.6L209.8,343L211.4,340.4L211.2,333.6L212.3,320L218.8,320.2L222,323.4L224.4,320.2L227.5,303.4L309.3,317L292.9,435.3L257.2,430L236,417.7L196.5,394.2Z","c":[257,367]},"CO":{"n":"Colorado","d":"M320.8,233.2L398.6,241.9L429.8,244.2L428.5,265.2L424.6,328.7L408.8,327.5L345,321.6L309.3,317L314.7,277Z","c":[371,282]},"FL":{"n":"Florida","d":"M816.6,562.8L816.6,562.8L816.6,562.8ZM814.9,564.2L814.9,564.2L814.9,564.2ZM810,567L810,567L810,567ZM797.3,571.8L803.6,565.8L807.8,568ZM793.5,572.9L793.5,572.9L793.5,572.9ZM790.6,572.9L790.6,572.9L790.6,572.9ZM782.3,529.4L782.3,529.4L782.3,529.4ZM775.7,573.6L775.7,573.6L775.7,573.6ZM729.7,471.2L729.7,471.2L729.7,471.2ZM720.8,446.8L724,452.6L771.6,449.3L773,453.6L775.3,453L774.3,444.4L775.5,443.3L784.8,444.3L787,452.6L790.9,462.4L799,476L807.4,485.8L809.2,495.8L813.8,502.6L821.6,516.5L824.1,525L825,543.6L823.3,543.5L822.4,552.8L825,549.7L823,555.5L821.3,555L809.5,558.4L807.7,553.2L803.7,547.4L796.8,544.1L795.6,545.2L790.6,534.9L784.8,530.3L785.9,526.7L782.4,528.1L771.8,514.1L776.5,506.3L770.5,503.2L773,507.3L771,510L768,507L766.8,499.7L768.1,500.1L769.6,494.6L768,485L765.2,480.3L761.6,480.2L753.4,474.1L752.7,471L748.1,467L740.6,463.4L736.2,464.1L735.3,468.3L731.8,468.6L726.1,473L721.8,473.8L723.4,476.4L717.7,475.5L717,470.5L706.2,464.6L699.1,462.7L693.1,462.6L677.4,466.5L679.9,463L678.7,458.1L674.2,454.4L674.6,451.6Z","c":[773,490]},"GA":{"n":"Georgia","d":"M700.9,364.7L722.6,362L743,359.1L740,364L740.1,366.3L746.3,369.9L748.5,369.6L752.1,376L755.5,379.9L761.3,383.1L762.6,385.6L768,388.8L767.9,390.9L771.8,394.6L776.6,396.7L779.3,404.6L781.8,405.6L785.4,410.8L786.1,414.3L790.3,415.3L787,422.5L785.9,433.6L784.2,435.4L784.8,444.3L775.5,443.3L774.3,444.4L775.3,453L773,453.6L771.6,449.3L724,452.6L720.8,446.8L718.5,443.2L718.8,436.1L716.4,429.6L717.1,423.3L719.7,420.2L713.1,408.2Z","c":[744,409]},"IN":{"n":"Indiana","d":"M655.8,226.4L660.7,227.8L666.5,224.3L697.6,221L697.8,222.3L701.3,251.5L704,276.7L702.9,278L704.9,283.2L699.6,286L694.8,286.2L695.8,289.6L692.2,295.1L689.7,295.9L688.8,301.3L683.1,301.3L682,299.3L679.1,302L679.5,304.4L674.7,303.6L670.8,306L669.7,308.4L665.3,305.6L661.6,305.1L656.2,307.3L654.9,309.4L653.6,307.3L656.9,299.1L661.9,288.8L661.2,284.3L658.7,280L660.2,276.1Z","c":[679,262]},"KS":{"n":"Kansas","d":"M428.5,265.2L535.5,268.3L537.3,270.4L542.4,271.9L538.9,278.1L543.3,284.8L546.9,286.8L547.4,331.6L455,330.2L424.6,328.7Z","c":[486,299]},"ME":{"n":"Maine","d":"M932,120.3L932,120.3L932,120.3ZM930.4,121.6L930.4,121.6L930.4,121.6ZM928.9,118L928.9,118L928.9,118ZM925,121.5L925,121.5L925,121.5ZM926.3,129.5L926.3,129.5L926.3,129.5ZM924.3,124.4L924.3,124.4L924.3,124.4ZM923.1,121.7L923.1,121.7L923.1,121.7ZM904.8,152.9L898.8,147.5L898,143.6L891.2,121.8L886.9,108.9L890.6,109.6L890.9,103.3L895.4,93.9L893.7,90.6L893.6,84.8L895.2,82.5L894.5,76.7L900.8,58.4L903.5,58.3L904.4,61.7L906.9,62.7L915,56.5L922.8,60.3L929.4,81.5L931.1,88.1L936.5,88.1L937.9,94.7L941,97.2L943.3,95.7L948,101.9L946.1,106.1L944,105.4L941.7,111.8L938.5,110.6L935.8,116.2L929.5,119.6L929.8,125L924.8,119.9L924,116L922.1,125.2L923.5,127L921.5,129.5L917,131.6L913.5,136.4L912,135.2L907.2,141.8L907.3,145.7L905.5,147Z","c":[913,101]},"MA":{"n":"Massachusetts","d":"M920.9,186.7L920.9,186.7L920.9,186.7ZM912.3,188.1L915,184.6L918,186.7ZM868.6,169.1L880.7,166.5L898.1,162.6L901.1,158.3L904.1,157.2L905.7,160.7L908.6,160.6L904.1,167.3L911.1,172.4L910.7,174.7L914.1,177.5L918.9,178.4L922.1,175.5L923.9,177.5L917.9,180.4L913.9,183.6L913.4,180L907.2,186.4L905.1,183L904.4,182.4L902.5,181.4L900.4,176.8L894.2,178.6L894.1,178.3L868.8,184.1L868.3,183.5Z","c":[892,173]},"MN":{"n":"Minnesota","d":"M507.5,79.6L536.3,79.7L536.2,71.8L540.8,73.6L543.5,85L549.4,86.8L554.9,87.2L555.5,89.4L560.1,88.7L561.6,87L566.7,86.9L573.5,90.3L575.6,94.9L577.1,92.1L584.9,95L587.1,98.1L591.5,97.1L596.5,93.4L598.4,96.4L607.2,95.6L611,98L615.2,97.5L609.8,101.3L602,104.4L594,111.2L589.2,117.1L580.8,124.5L582,126.2L578,127.2L578.5,139.5L572.5,143.6L570.2,150.2L573.8,152.9L572.2,156.2L571.9,167.1L576,171.2L579.3,171.6L580.7,173.6L585.4,175.7L586.2,178.5L592.9,182.4L595.5,185.7L596.8,192.7L517.7,194.5L517.9,156.7L514.5,154.4L512,150.3L516.1,145.8L516.3,143.5L515.9,135.2L513.1,128.2L512.4,108.5L508.6,97.5L508.3,89L509.2,86.2Z","c":[549,136]},"NJ":{"n":"New Jersey","d":"M848.5,241.2L849,239.9L849.9,237.2L859.1,227.5L852.7,223.3L849.1,218.1L850.7,213.9L848.9,212L853.8,202.6L867.6,207.2L866.9,214.1L866.7,214.7L864.5,218.7L869.6,220.3L870.6,233.3L868.5,241L864.8,246.4L863.4,251.7L860.8,253.4L861.2,248.6L856.2,247.9L849.6,244.6L848.6,241.7Z","c":[860,227]},"NC":{"n":"North Carolina","d":"M862.4,318L862.4,318L862.4,318ZM861.5,337L861.5,337L861.5,337ZM762.1,322.5L785,319.8L840.3,309.6L857.4,305.9L861.2,313.6L866.3,320.4L862.1,316.7L858.2,308.6L854.7,307.3L857.8,312.4L850,318.8L846.3,319.1L846.9,321.4L856.6,318.1L858.9,324.6L858.5,319.7L861,317.9L862.9,320.4L863.2,325.6L861.3,326.1L858.2,332.1L850.7,332.4L842.8,331.2L853.1,334.6L849.7,342.6L854.5,338.7L857.6,340.6L854.9,348.7L852.1,347L846.3,348.9L838.5,355.7L834.9,361.9L833.9,368.7L830,368.2L824.1,370.6L801.4,354.3L782.5,357.1L782.3,354.6L777.3,350.9L756.2,353L751.9,354.5L743,359.1L722.6,362L722.5,357L726.9,354.9L726.6,352.6L730.3,348.9L735.1,348.1L738.7,344.2L742.7,342.7L747.9,335.7L748.5,337.7L754.5,332.8L757.7,332.9L761.6,326.6Z","c":[804,338]},"ND":{"n":"North Dakota","d":"M412.8,75L507.5,79.6L509.2,86.2L508.3,89L508.6,97.5L512.4,108.5L513.1,128.2L515.9,135.2L516.3,143.5L407.5,138.3Z","c":[461,110]},"OK":{"n":"Oklahoma","d":"M408.8,327.5L424.6,328.7L455,330.2L547.4,331.6L547.6,342.1L551.1,365.4L550.7,402.5L544.1,400.3L542.3,397.9L537.8,395.8L536.7,397.7L531.5,396.4L527.4,398.6L522,398.5L519,401.5L513.7,398.3L509.3,397.8L509,396.1L504.4,400.7L503.7,396.7L499.6,398.6L495.5,395.1L492.9,397.8L491,395L484,391.3L481.8,393.2L473.3,389.6L469.8,389.6L469.5,387.1L461,385.7L456.2,381.8L457.9,340.9L407.9,338Z","c":[499,361]},"PA":{"n":"Pennsylvania","d":"M762.6,207.2L773.1,199.2L774.2,204.8L840.8,191.7L845.3,194.1L846.9,198.8L853.8,202.6L848.9,212L850.7,213.9L849.1,218.1L852.7,223.3L859.1,227.5L849.9,237.2L847.2,236.9L844.5,240.1L786.8,251.4L770.4,254.2L767.2,235.1Z","c":[808,222]},"SD":{"n":"South Dakota","d":"M405.6,158.1L407.5,138.3L516.3,143.5L516.1,145.8L512,150.3L514.5,154.4L517.9,156.7L517.7,194.5L516,200.3L516.8,204L514.9,211.2L517.7,215.8L515.2,215.4L514.1,212.3L504.6,207.7L496.4,207.6L493.7,209.8L486.5,204.6L439,202.6L402.1,199.9Z","c":[461,173]},"TX":{"n":"Texas","d":"M407.9,338L457.9,340.9L456.2,381.8L461,385.7L469.5,387.1L469.8,389.6L473.3,389.6L481.8,393.2L484,391.3L491,395L492.9,397.8L495.5,395.1L499.6,398.6L503.7,396.7L504.4,400.7L509,396.1L509.3,397.8L513.7,398.3L519,401.5L522,398.5L527.4,398.6L531.5,396.4L536.7,397.7L537.8,395.8L542.3,397.9L544.1,400.3L550.7,402.5L553,404.5L558.4,404.2L558.4,404.2L558.7,415.4L559.2,437L563.5,443.1L562.9,445.2L568.6,453.8L568.4,461.3L564.9,471.7L566.2,477.3L562.2,482.6L563.9,485.2L558.5,486.2L546.7,492.1L551,487.9L547.5,489L548.3,484.1L542.6,486.2L544.8,493.5L547.7,493L535.9,502.9L520.5,510.7L512.9,516.3L505.9,522.8L500.3,532.8L498.9,538.5L499.2,545.9L501.9,556.1L498.4,545.8L499.1,534.3L501.5,528.5L507.5,519L516.4,513.8L510,512.9L509.7,516.3L502.1,519.3L505.6,520L502.5,524.4L497.5,523.4L501.2,527.2L498.2,534.9L497,545.6L497.9,552.4L500.4,556.8L500.4,560.6L502.8,563.4L498.5,565.7L490.4,561L482.9,560.9L477.9,557.4L474.3,557L471.1,554.1L465.8,552.6L463.1,544L459.9,540.2L460.2,535.5L458.5,534.1L459.6,530.4L457.4,527.2L452.5,523.7L451.7,519.9L445.2,513.3L443.6,506.9L441.8,505.2L439,495.9L432.4,488.1L428.9,486.6L429.1,484.4L425.2,480.9L414.8,480.2L410.4,478L408.7,480.2L404,480.5L400.6,484.7L398.7,491.2L394.3,495.5L391.2,495.4L387,491.8L376.2,485.7L370,479.8L367.5,473.6L367.5,467L363.1,457.1L356.5,452.9L353.3,447.8L347.7,441.3L343.4,438.7L340.9,432.8L338.5,431.4L337.4,426.7L399.9,432.5L401.5,410.7L403.3,391.7L407.3,337.9Z","c":[466,447]},"WY":{"n":"Wyoming","d":"M405.6,158.1L402.1,199.9L398.6,241.9L320.8,233.2L289.8,228.7L293.2,207.7L301.4,156.4L303,145.5Z","c":[349,194]},"CT":{"n":"Connecticut","d":"M868.8,184.1L894.1,178.3L894.2,178.6L897.4,190.7L897,192.9L889.3,196.2L881.7,198.5L871.4,206.6L869.8,204.5L873,201.3L871.5,199.8Z","c":[882,190]},"MO":{"n":"Missouri","d":"M528.3,256L546.7,256.1L566.4,255.5L591.8,253.9L596.9,258.6L595.7,261.6L596.1,265.9L598.3,272.2L609.3,282.2L610.6,288.6L613.6,287.7L619.5,289.7L618.7,294.8L616,300.7L616.4,303.4L622.5,308.3L630.8,313.5L632.8,319.6L631.4,322.1L635.5,328L638.2,328L638.2,334.7L634.2,338.5L633,338.6L632.1,338.7L632.5,343.4L629.6,349.4L618.8,350.2L623.4,344L622,339.3L547.6,342.1L547.4,331.6L546.9,286.8L543.3,284.8L538.9,278.1L542.4,271.9L537.3,270.4L535.5,268.3L532.7,263.1L530.6,261.7Z","c":[582,302]},"WV":{"n":"West Virginia","d":"M741.5,286.4L745.8,285.2L747.7,281.3L746.4,277.7L748.7,272.4L751.5,275.3L752.6,268.5L756.5,263.2L760.6,262.8L765.5,255.1L765.7,247.3L767.1,241.9L765.1,236.8L767.2,235.1L770.4,254.2L786.8,251.4L788.5,262.1L793.7,255.5L796,255.8L798.1,251.5L803.4,252.8L807.2,248.2L812.3,250.2L815.9,254.6L815,258.8L805.5,253.5L805.8,259.8L799.9,269.6L797.6,268.1L794.2,278.2L788.2,275.4L788.1,278.8L785.3,284.7L784.5,289L781,295.9L781.5,299.7L778.2,300.8L772.1,305.6L767.4,307.9L764.9,306L760.1,309.7L755.6,307L754.4,303.4L748.6,301.4L741.7,292.4Z","c":[772,277]},"IL":{"n":"Illinois","d":"M596.9,258.6L597.6,253.9L601.3,252.2L603.5,246.8L603.6,243.1L600.8,240.2L601.7,236.4L607.8,235.1L612.4,232.2L614.6,227.4L614.5,220.9L611.1,219L606.7,213.1L650.2,210.4L649.9,214.4L652.7,218.9L655.8,226.4L660.2,276.1L658.7,280L661.2,284.3L661.9,288.8L656.9,299.1L653.6,307.3L654.9,309.4L653.1,312.4L654.6,316.3L648.3,318.7L649.1,325.2L641.4,322.6L638.8,323.9L638.2,328L635.5,328L631.4,322.1L632.8,319.6L630.8,313.5L622.5,308.3L616.4,303.4L616,300.7L618.7,294.8L619.5,289.7L613.6,287.7L610.6,288.6L609.3,282.2L598.3,272.2L596.1,265.9L595.7,261.6Z","c":[633,264]},"NM":{"n":"New Mexico","d":"M309.3,317L345,321.6L408.8,327.5L407.9,338L407.3,337.9L403.3,391.7L401.5,410.7L399.9,432.5L337.4,426.7L338.5,431.4L308.9,427.9L307.7,437.3L292.9,435.3Z","c":[352,377]},"AR":{"n":"Arkansas","d":"M547.6,342.1L622,339.3L623.4,344L618.8,350.2L629.6,349.4L631.1,351.7L626.2,355.5L628.1,357.2L623.1,362.1L625.2,367.9L621.3,371.2L622.4,372.9L618,375.5L616.9,378.3L617.6,383.5L614.5,384.8L612.7,391.1L609.2,393.8L611,397.2L607.1,402.2L609.1,404L609.9,411.1L608.8,413.9L558.7,415.4L558.4,404.2L558.4,404.2L553,404.5L550.7,402.5L551.1,365.4Z","c":[585,375]},"CA":{"n":"California","d":"M136.4,359.7L140,362.1L137.9,363.4ZM134.1,368.8L137.4,374.2L135.2,373.2ZM128.8,357.6L128.8,357.6L128.8,357.6ZM125.3,345L125.3,345L125.3,345ZM118.9,359.7L118.9,359.7L118.9,359.7ZM117.4,341.9L122.9,345.1L117.6,344.1ZM111.5,342.1L115.1,342.3L113.1,344.8ZM108.4,340.5L108.4,340.5L108.4,340.5ZM95.2,162L111.1,166.5L142.3,175.6L157.8,179.7L157.8,179.7L142,240.9L155.9,261.7L168.6,280.8L188.6,311.1L209.8,343L209.3,345.6L211.4,349.5L212.5,355.4L215.2,360L209.4,362.6L207.1,365.5L206.8,370.5L205.1,373.7L201.7,375.7L200.7,382.3L203.7,384.2L202.5,389.8L199,389.9L157,384.9L155.5,381.7L156.2,372.1L154.2,367L145,355.6L140.9,355.1L140.2,348.5L135.6,348.2L129.5,343.5L129.1,340.8L125.2,336.6L119.9,335.4L115.8,332.9L110.2,332L108,328.5L111.1,317.5L107.5,313.8L108.7,311.7L104,303.9L99.4,290.9L97.4,288.2L97.5,284.1L101.8,278.2L100.3,273.9L97.5,273.7L94.2,267.4L94.3,260.3L95.8,255L97.7,254.9L97.2,259.6L100.7,263.6L100.7,258.7L98.2,251.7L101.3,250.8L99.9,248.2L95.8,254.2L92.3,249.3L89.4,248.3L91.5,243.5L90.2,238.7L87.7,235.4L83.7,225.6L85.1,223.8L84.9,217L87,213.3L87.4,207.4L82.2,196.3L82.6,192.5L88.6,185.4L90.7,179.5L94,173.9L94.4,167.4L93.2,166.1Z","c":[141,280]},"DE":{"n":"Delaware","d":"M848.5,241.2L848.6,241.7L848.5,241.2ZM844.5,240.1L847.2,236.9L849.9,237.2L849,239.9L848.8,244.8L851.8,247.3L853.5,252.3L858,256.9L859.5,256.7L861.9,263.7L851.6,265.8Z","c":[852,254]},"DC":{"n":"District of Columbia","d":"M827,260.7L830.5,260.9L828.9,263.4Z","c":[829,262]},"HI":{"n":"Hawaii","d":"M346.9,553.6L351.5,547.7L350.5,542.6L362.2,547.7L366.1,551.1L366,553.6L371.6,558.1L368.2,561.7L362,563.5L357.7,566.3L354.6,570.8L350.4,568.3L350.3,561.8ZM334.2,529.1L335.3,526.8L338.6,529.6L341.6,528.5L347.9,531.7L346.8,534.7L339.3,535.7L338.8,532ZM334.1,537.2L334.1,537.2L334.1,537.2ZM327,529.4L332.1,531.2L328.9,532.9ZM322.2,525.3L323.1,522.8L334,524.1L330.7,526.4ZM303.2,515.3L309.3,512.6L311.8,517.9L315.5,521.2L306.4,521.1ZM273.7,505.7L277.8,501.8L281.3,501.6L283.4,504.3L282.3,507.8L277.3,508.6ZM264.7,509.4L264.7,509.4L264.7,509.4Z","c":[343,544]},"IA":{"n":"Iowa","d":"M517.7,194.5L596.8,192.7L597.2,195.9L599.5,197.9L597.8,200.4L600.1,208.6L605.5,210.5L606.7,213.1L611.1,219L614.5,220.9L614.6,227.4L612.4,232.2L607.8,235.1L601.7,236.4L600.8,240.2L603.6,243.1L603.5,246.8L601.3,252.2L597.6,253.9L596.9,258.6L591.8,253.9L566.4,255.5L546.7,256.1L528.3,256L526.3,253.1L527.5,249.4L525.7,241.3L525.6,237.4L523.1,236L523.5,230.3L522.5,226.7L520.3,225.1L517.7,215.8L514.9,211.2L516.8,204L516,200.3Z","c":[563,224]},"KY":{"n":"Kentucky","d":"M638.2,328L638.8,323.9L641.4,322.6L649.1,325.2L648.3,318.7L654.6,316.3L653.1,312.4L654.9,309.4L656.2,307.3L661.6,305.1L665.3,305.6L669.7,308.4L670.8,306L674.7,303.6L679.5,304.4L679.1,302L682,299.3L683.1,301.3L688.8,301.3L689.7,295.9L692.2,295.1L695.8,289.6L694.8,286.2L699.6,286L704.9,283.2L702.9,278L704,276.7L710,275.8L714.5,281.8L720.5,282.3L723.7,284.4L725.8,282.5L729.5,284.2L735.7,280L737,283.3L741.5,286.4L741.7,292.4L748.6,301.4L754.4,303.4L748.9,310L743.3,314L741.4,319.1L737.6,322.7L729.1,326.9L728.9,327.3L699.1,330.2L680.8,331.3L659.9,333.7L656.3,333L656.8,336.8L634.2,338.5L638.2,334.7ZM633,338.6L632.1,338.7L633,338.6Z","c":[700,311]},"MD":{"n":"Maryland","d":"M849.1,277.3L848.3,277.5L849.1,277.3ZM846.7,274.1L846.7,274.1L846.7,274.1ZM839.1,261.8L839.1,261.8L839.1,261.8ZM786.8,251.4L844.5,240.1L851.6,265.8L861.9,263.7L860.8,273.2L854.3,276.2L850.9,277.7L850.3,271.5L847.3,269.9L845.1,271.9L841.3,267.3L842.3,264.2L845.9,264.8L839.1,260L840.1,249.7L842.4,244.1L836.6,253.1L838.1,256.8L836.8,260.3L838.2,267L841.1,270.2L841.1,274.5L835,274.1L830.7,270.5L828,272.9L826.4,270.6L828.1,266.9L828.9,263.4L830.5,260.9L827,260.7L819.9,258.1L820.4,255.7L815.9,254.6L812.3,250.2L807.2,248.2L803.4,252.8L798.1,251.5L796,255.8L793.7,255.5L788.5,262.1Z","c":[832,257]},"MI":{"n":"Michigan","d":"M689.7,135.1L694.2,136.5L692.2,137.5ZM679.2,138.1L679.2,138.1L679.2,138.1ZM677.2,137.3L677.2,137.3L677.2,137.3ZM676.2,142.3L676.7,138.8L678.1,141.8ZM674.8,139.5L674.8,139.5L674.8,139.5ZM672.8,145.9L672.8,145.9L672.8,145.9ZM670.8,152.5L670.8,152.5L670.8,152.5ZM669.8,155.3L669.8,155.3L669.8,155.3ZM660.7,143.5L660.7,143.5L660.7,143.5ZM666.5,224.3L669.4,221.2L673.8,209.1L674,203.3L673,197.1L666.9,184.1L668.2,181.2L666.5,175.9L669.6,169.4L669,162.1L671.4,160.8L671.3,157.8L675,156L677.3,150.8L678.5,159.5L681.1,155.8L680.7,148.7L687,145.3L683.7,141.9L688.1,136.9L693,139.2L696.7,139.1L699.3,141.8L707.8,143.5L712.1,150L709.8,152L712.9,156.4L713.1,164.3L710.3,166.6L710.1,170.7L706.6,172.6L705.4,177.8L709.9,180.6L715.1,171.8L720,169.1L724.7,173.1L728.3,185.9L730.5,190.2L730.2,198.7L725.6,199L725.2,204.2L722.8,205.9L721.8,212.7L718.5,218.9L697.8,222.3L697.6,221ZM619.9,99.7L627.9,93.6L631.1,92.3L628,96.3L621.8,100.5ZM605.1,127.9L610.6,125.4L613.8,122.1L618.8,121.4L630.5,112L635.8,107.2L641.2,106.4L642.5,107.8L635.5,112.6L632.9,117.5L633,122L635.8,118.2L644.1,119.4L648.7,125.5L654.7,125L655.5,126.2L660.4,125.7L666.4,120.7L675.8,119.6L683.2,116.8L682.8,122.9L689.2,123.6L694.2,120.5L697.5,129.2L700.7,131L701.1,128.6L704.6,128.5L705.4,132.1L697.2,131.8L693.6,133.2L689.2,131.2L687.1,135.3L684.1,132.7L676.7,131.8L674.8,134.6L671.3,136L667.1,135.5L665.1,139.4L660.1,142.4L662.5,138.3L658.8,138.7L656.8,142.2L655.5,139.3L648.5,155.6L646.1,153.7L647.2,150.6L644.3,150.8L644.3,150.8L644.7,143.8L639.2,141.2L639.6,139L633.5,137.5L629.5,137.8L624.8,135.6L609.7,132.5L606.1,128.5L606.1,128.5Z","c":[683,169]},"MS":{"n":"Mississippi","d":"M659.7,469.3L659.7,469.3L659.7,469.3ZM654.9,469.1L654.9,469.1L654.9,469.1ZM651.1,470L651.1,470L651.1,470ZM647.9,469.7L647.9,469.7L647.9,469.7ZM608.8,413.9L609.9,411.1L609.1,404L607.1,402.2L611,397.2L609.2,393.8L612.7,391.1L614.5,384.8L617.6,383.5L616.9,378.3L618,375.5L622.4,372.9L621.3,371.2L657,368.6L658.9,370.7L658.4,391.9L657.5,434.2L661.5,466L660.2,467.1L652.5,466.2L649.1,466.9L641.4,471.4L634.9,461.7L636.2,454.5L602.6,456.4L602.3,450.8L604.5,450.5L604.1,445.3L606.1,444.3L606.7,440L611.8,432.3L609.8,430.8L614,427.7L610.3,425L612.1,422L609.5,421.5L610.6,416.3Z","c":[635,418]},"MT":{"n":"Montana","d":"M247.9,50.5L412.8,75L407.5,138.3L405.6,158.1L303,145.5L301.4,156.4L297.3,149.8L295.3,154L283.5,151.4L281.6,153.7L275.9,151.9L274.5,154.3L272.5,152L271.9,145L267.5,142.2L268.3,138.2L265.2,131.9L265.3,126.1L263.1,123.5L256.9,127.5L254.4,124.9L255.1,120.5L257.6,119.3L257.2,116L261.9,104L257.9,102.6L258,101.2L254.1,97.2L254.5,96L250.4,88L245.6,83.4L246.7,77.8L243.5,71.2Z","c":[330,105]},"NH":{"n":"New Hampshire","d":"M882.6,116.4L883.1,111.3L886.9,108.9L891.2,121.8L898,143.6L898.8,147.5L904.8,152.9L904.1,157.2L901.1,158.3L898.1,162.6L880.7,166.5L878.6,164.3L879.4,160.7L877.4,148.9L879,144.3L879.8,137.1L878.6,132.4L881.6,130.9L884.2,127L882.2,122.2Z","c":[889,144]},"NY":{"n":"New York","d":"M894.7,194.9L894.7,194.9L894.7,194.9ZM893.9,198.6L893.9,198.6L893.9,198.6ZM892.3,197.1L892.3,197.1L892.3,197.1ZM866.7,214.7L864.5,218.7L866.7,214.7ZM817.4,156.3L817.4,156.3L817.4,156.3ZM816.2,156.2L816.2,156.2L816.2,156.2ZM773.1,199.2L781.4,191.7L785,186.1L781.8,182.3L779.9,176.8L788.2,172.8L793.9,171.7L799.9,171.7L802.9,173L811.4,170.5L814.9,168.2L818.3,163.7L821,163L819.9,157.3L820.6,154.4L816.7,153.1L816.9,149.5L822,144.8L823.5,141.3L828.7,133.2L834.8,128L844.8,126.3L856.2,123.1L857.4,130.9L859.8,134.6L859.6,143.2L862.3,148.4L861.9,152.4L864.8,152.5L867.9,168L868.6,169.1L868.3,183.5L868.8,184.1L871.5,199.8L873,201.3L869.8,204.5L871.4,206.6L871.1,209.2L874.2,206.8L887,202.8L890.4,198.5L895,200.6L891.3,204.3L880,212.2L869.2,216.7L866.9,214.1L867.6,207.2L853.8,202.6L846.9,198.8L845.3,194.1L840.8,191.7L774.2,204.8Z","c":[834,173]},"OH":{"n":"Ohio","d":"M729.9,220.1L729.9,220.1L729.9,220.1ZM728.1,219.5L728.1,219.5L728.1,219.5ZM697.8,222.3L718.5,218.9L727.1,222.4L728.4,220.7L734.5,224.2L741.3,220.4L745.6,220.3L749.5,215.8L755.6,211L762.6,207.2L767.2,235.1L765.1,236.8L767.1,241.9L765.7,247.3L765.5,255.1L760.6,262.8L756.5,263.2L752.6,268.5L751.5,275.3L748.7,272.4L746.4,277.7L747.7,281.3L745.8,285.2L741.5,286.4L737,283.3L735.7,280L729.5,284.2L725.8,282.5L723.7,284.4L720.5,282.3L714.5,281.8L710,275.8L704,276.7L701.3,251.5Z","c":[733,248]},"OR":{"n":"Oregon","d":"M130.6,79.2L133.7,82.6L136.2,82.5L139.1,88.2L138,94.5L144.4,98.8L151.7,97.3L155.8,98L160,101.8L169.6,101.5L174.4,103L178.4,101.9L190.8,102.7L193.1,101.9L222.5,108.9L223.8,113L226.1,114.3L227.1,118.3L219,128.9L216.7,133.5L214.9,134L211.1,138.7L210.3,142.8L214.4,146L210.8,153.2L202.5,190.4L157.8,179.7L157.8,179.7L157.8,179.7L142.3,175.6L111.1,166.5L95.2,162L93.9,159.5L94.7,152.1L96.1,149.7L95.4,143.5L105.7,128.4L107.9,123.8L117.9,99.7L121.5,89.5L122.5,83.6L125.1,79.5Z","c":[160,138]},"TN":{"n":"Tennessee","d":"M629.6,349.4L632.5,343.4L632.1,338.7L633,338.6L634.2,338.5L656.8,336.8L656.3,333L659.9,333.7L680.8,331.3L699.1,330.2L728.9,327.3L729.1,326.9L762.1,322.5L761.6,326.6L757.7,332.9L754.5,332.8L748.5,337.7L747.9,335.7L742.7,342.7L738.7,344.2L735.1,348.1L730.3,348.9L726.6,352.6L726.9,354.9L722.5,357L722.6,362L700.9,364.7L657,368.4L657,368.6L621.3,371.2L625.2,367.9L623.1,362.1L628.1,357.2L626.2,355.5L631.1,351.7Z","c":[687,348]},"UT":{"n":"Utah","d":"M247.6,199.9L293.2,207.7L289.8,228.7L320.8,233.2L314.7,277L309.3,317L227.5,303.4Z","c":[274,262]},"VA":{"n":"Virginia","d":"M849.5,279.5L849.5,279.5L849.5,279.5ZM854.3,276.2L860.8,273.2L856.9,280.3L856.7,286.5L855.1,292.9L853.4,294.4L851.6,291.8L851.7,284.4ZM849.1,277.3L848.3,277.5L849.1,277.3ZM754.4,303.4L755.6,307L760.1,309.7L764.9,306L767.4,307.9L772.1,305.6L778.2,300.8L781.5,299.7L781,295.9L784.5,289L785.3,284.7L788.1,278.8L788.2,275.4L794.2,278.2L797.6,268.1L799.9,269.6L805.8,259.8L805.5,253.5L815,258.8L815.9,254.6L820.4,255.7L819.9,258.1L827,260.7L828.9,263.4L828.1,266.9L825.8,270.5L827.2,273.6L831.1,272L832.5,275.1L838.3,275.4L840.5,277.6L845.5,279.5L844.7,285.6L847.5,289.9L844.8,290.1L848.5,296.2L846.4,299.1L840.1,295.6L845.8,300.8L848.1,299L853.6,298.6L857.4,305.9L840.3,309.6L785,319.8L762.1,322.5L729.1,326.9L737.6,322.7L741.4,319.1L743.3,314L748.9,310Z","c":[806,295]},"WA":{"n":"Washington","d":"M151.2,61.3L152.7,58.5L153.4,61.3ZM156.3,37.1L156.3,37.1L156.3,37.1ZM156.4,33.2L156.4,33.2L156.4,33.2ZM155.3,36.1L155.3,36.1L155.3,36.1ZM152.8,43.1L156.1,40L156.8,42.7L153.6,43.6L157.1,48.4L155.7,50.6ZM153.3,31L153.3,31L153.3,31ZM151.5,32.5L151.5,32.5L151.5,32.5ZM153,26.4L153,26.4L153,26.4ZM149.1,34L153.7,32.8L155.7,34.5L153.5,38.9L150.5,37.4ZM149.2,32L149.2,32L149.2,32ZM234.5,47.6L230.4,65.2L222.6,100.1L222.5,108.9L193.1,101.9L190.8,102.7L178.4,101.9L174.4,103L169.6,101.5L160,101.8L155.8,98L151.7,97.3L144.4,98.8L138,94.5L139.1,88.2L136.2,82.5L133.7,82.6L130.6,79.2L128.4,77.6L123.3,76.8L129.4,68.9L126,67.2L126.4,63.9L130.4,64.2L126.9,61.5L126.6,54.1L127.1,44.3L125.7,42.3L126,36.4L128.4,32.2L136.1,39.5L139.9,40.6L148.3,44.9L152.5,44.8L152.5,49.9L146.4,55.1L149.9,54.2L154.3,50.4L154.1,53.8L149.3,63.9L153.9,62.3L153.8,57.4L155.5,52.9L159,49.1L156.2,43.5L158.6,43.4L158.3,39.3L159.6,33.7L156.8,32.1L157.4,27.7Z","c":[180,69]},"WI":{"n":"Wisconsin","d":"M657.3,149.4L657.3,149.4L657.3,149.4ZM651.5,153.1L651.5,153.1L651.5,153.1ZM603.9,118.9L603.9,118.9L603.9,118.9ZM603.2,121.6L603.2,121.6L603.2,121.6ZM601.3,120.7L601.3,120.7L601.3,120.7ZM599.8,122.5L599.8,122.5L599.8,122.5ZM600,119.9L600,119.9L600,119.9ZM599.4,118.7L599.4,118.7L599.4,118.7ZM599.4,123.7L599.4,123.7L599.4,123.7ZM596.5,119.7L596.5,119.7L596.5,119.7ZM582,126.2L589.1,124.8L596.7,120.6L599.9,121.5L597.4,127.7L600.4,125.6L605.1,127.9L606.1,128.5L606.1,128.5L609.7,132.5L624.8,135.6L629.5,137.8L633.5,137.5L639.6,139L639.2,141.2L644.7,143.8L644.3,150.8L644.3,150.8L647.2,150.6L646.1,153.7L648.5,155.6L643.4,163.9L643.9,167.9L646.6,165.3L648.7,161L651.6,159.3L653.5,153.6L656,150.7L656.5,155L654.7,157.7L651.3,166.8L651.3,174.6L649.5,176.3L648.6,181.2L649.4,185.3L647.1,194.9L649.1,203.2L650.2,210.4L606.7,213.1L605.5,210.5L600.1,208.6L597.8,200.4L599.5,197.9L597.2,195.9L596.8,192.7L595.5,185.7L592.9,182.4L586.2,178.5L585.4,175.7L580.7,173.6L579.3,171.6L576,171.2L571.9,167.1L572.2,156.2L573.8,152.9L570.2,150.2L572.5,143.6L578.5,139.5L578,127.2Z","c":[614,168]},"NE":{"n":"Nebraska","d":"M402.1,199.9L439,202.6L486.5,204.6L493.7,209.8L496.4,207.6L504.6,207.7L514.1,212.3L515.2,215.4L517.7,215.8L520.3,225.1L522.5,226.7L523.5,230.3L523.1,236L525.6,237.4L525.7,241.3L527.5,249.4L526.3,253.1L528.3,256L530.6,261.7L532.7,263.1L535.5,268.3L428.5,265.2L429.8,244.2L398.6,241.9Z","c":[465,234]},"SC":{"n":"South Carolina","d":"M743,359.1L751.9,354.5L756.2,353L777.3,350.9L782.3,354.6L782.5,357.1L801.4,354.3L824.1,370.6L821.3,372.2L816.2,379.9L815.8,385.9L813.3,390.7L810.4,390.6L809.9,393.4L803.7,400.9L795.8,405.3L796.8,408L793.9,410L790.3,415.3L786.1,414.3L785.4,410.8L781.8,405.6L779.3,404.6L776.6,396.7L771.8,394.6L767.9,390.9L768,388.8L762.6,385.6L761.3,383.1L755.5,379.9L752.1,376L748.5,369.6L746.3,369.9L740.1,366.3L740,364Z","c":[784,376]},"ID":{"n":"Idaho","d":"M222.5,108.9L222.6,100.1L230.4,65.2L234.5,47.6L247.9,50.5L243.5,71.2L246.7,77.8L245.6,83.4L250.4,88L254.5,96L254.1,97.2L258,101.2L257.9,102.6L261.9,104L257.2,116L257.6,119.3L255.1,120.5L254.4,124.9L256.9,127.5L263.1,123.5L265.3,126.1L265.2,131.9L268.3,138.2L267.5,142.2L271.9,145L272.5,152L274.5,154.3L275.9,151.9L281.6,153.7L283.5,151.4L295.3,154L297.3,149.8L301.4,156.4L293.2,207.7L247.6,199.9L202.5,190.4L210.8,153.2L214.4,146L210.3,142.8L211.1,138.7L214.9,134L216.7,133.5L219,128.9L227.1,118.3L226.1,114.3L223.8,113Z","c":[248,150]},"NV":{"n":"Nevada","d":"M157.8,179.7L157.8,179.7L202.5,190.4L247.6,199.9L227.5,303.4L224.4,320.2L222,323.4L218.8,320.2L212.3,320L211.2,333.6L211.4,340.4L209.8,343L188.6,311.1L168.6,280.8L155.9,261.7L142,240.9Z","c":[196,247]},"VT":{"n":"Vermont","d":"M856.2,123.1L882.6,116.4L882.2,122.2L884.2,127L881.6,130.9L878.6,132.4L879.8,137.1L879,144.3L877.4,148.9L879.4,160.7L878.6,164.3L880.7,166.5L868.6,169.1L867.9,168L864.8,152.5L861.9,152.4L862.3,148.4L859.6,143.2L859.8,134.6L857.4,130.9Z","c":[871,140]},"LA":{"n":"Louisiana","d":"M653.3,473.2L653.3,473.2L653.3,473.2ZM644.9,473.7L647.5,471.4L648,473.9ZM640.5,485L640.5,485L640.5,485ZM627.4,494.8L627.4,494.8L627.4,494.8ZM624.1,495.3L624.1,495.3L624.1,495.3ZM620.7,496.3L620.7,496.3L620.7,496.3ZM597,486.2L602.6,486.7L600.7,488.5ZM558.7,415.4L608.8,413.9L610.6,416.3L609.5,421.5L612.1,422L610.3,425L614,427.7L609.8,430.8L611.8,432.3L606.7,440L606.1,444.3L604.1,445.3L604.5,450.5L602.3,450.8L602.6,456.4L636.2,454.5L634.9,461.7L641.4,471.4L636.4,474.6L639.5,478.2L642.3,473.5L644.7,476.8L643.9,482.3L639.7,482.8L642.9,488L648.6,488.4L650.9,492L650.1,495.8L647.3,492L645.4,493.3L640.6,490.2L636.9,489.8L630.3,495.1L626.1,489.9L623.5,490.8L619.6,496.6L616.6,493.9L609.7,491.8L609.1,487.3L607.2,488.3L604,482.9L599.8,483.7L599.1,481L595.1,483.2L595.4,485.8L591.5,487.7L586.1,486.8L575.8,483.2L570.4,483.4L563.9,485.2L562.2,482.6L566.2,477.3L564.9,471.7L568.4,461.3L568.6,453.8L562.9,445.2L563.5,443.1L559.2,437Z","c":[597,456]},"RI":{"n":"Rhode Island","d":"M905.1,183L907.2,186.4L903.8,187.3ZM902.6,184L902.6,184L902.6,184ZM903.1,188.2L903.1,188.2L903.1,188.2ZM901.6,195.2L901.6,195.2L901.6,195.2ZM897,192.9L897.4,190.7L894.2,178.6L900.4,176.8L902.5,181.4L904.4,182.4L901.6,181.6L902.4,190.4Z","c":[899,184]}};
+  var LABEL={adopted:"Adopted / Active",progress:"Moving through legislature",assessed:"Currently being assessed",none:"No activity"};
+
+  var DATA = {
+    CA:{s:"adopted",law:"SB 54",pill:"Adopted (SB 54, 2022)",url:"https://legiscan.com/CA/text/SB54/id/2600075",
+      short:"Largest US EPR rule \u2014 covers single-use packaging and food service ware.",
+      when:"2024: Join a PRO",
+      lede:"The strictest program in the country and the one with the widest reach, phasing in from 2024. Retailers carry responsibility for the full packaging chain.",
+      covered:"Single-use packaging and single-use plastic food serviceware, with carve-outs for packaging already meeting recycling rates and for hazardous materials. Textiles follow separately under SB 707.",
+      exempt:"Under $1M in California sales; agricultural and hazardous packaging.",
+      fees:"PRO membership plus a share of a $500M annual surcharge based on your plastic waste market share. Penalties up to $50,000 a day.",
+      time:[["2024","Join a producer responsibility organization"],["Jan 1, 2025","Report weight and count of plastic, paper, glass and metal components sold in state"],["May 31, 2026","Report source reduction against a 2023 baseline"],["2027","First payment toward the $500M annual fee"],["2032","Cut source plastic 25% and reach a 65% recycling rate"]]},
+
+    OR:{s:"adopted",law:"SB 582",pill:"Adopted (SB 582, 2021)",url:"https://olis.oregonlegislature.gov/liz/2021R1/Downloads/MeasureDocument/SB582/Enrolled",
+      short:"First US program of its kind \u2014 packaging, paper and food service ware.",
+      when:"Jul 1, 2026: First annual report due",
+      lede:"The first program to set up the PRO structure that California and Colorado went on to copy. Phasing in since March 2024.",
+      covered:"Three categories: packaging, printing and writing paper, and food service ware. Beverage deposit containers, agricultural and hazardous packaging are carved out.",
+      exempt:"Gross revenue under $5M, under one metric ton sold into Oregon, single-location retailers with no online sales, restaurants not making their own serviceware, nonprofits and public bodies.",
+      fees:"PRO fee set by material type, recyclability and environmental impact, plus waste management costs. Penalties up to $25,000 a day, and non-compliant products can be barred from the state.",
+      time:[["Mar 31, 2024","Join a PRO"],["Jul 1, 2025","Compliance begins; approved waste plan required"],["Jul 1, 2026","First annual report: weight and type sold, recycling performance, financials"],["2028","25% plastic recycling rate, rising to 50% by 2040 and 70% by 2050"]]},
+
+    CO:{s:"adopted",law:"HB 22-1355",pill:"Adopted (HB 22-1355, 2022)",url:"https://leg.colorado.gov/bill_files/97994/download",
+      short:"Packaging and paper products, but primary packaging only \u2014 shipping boxes are out of scope.",
+      when:"Jan 1, 2026: First producer dues",
+      lede:"Covers packaging and paper products, but primary packaging only, so shipping boxes and pallet wrap sit outside the program entirely.",
+      covered:"Packaging materials and paper products, primary packaging only. Pharmaceutical, agricultural and hazardous packaging are carved out.",
+      exempt:"Under $5M gross annual revenue, under one ton of covered material in state, nonprofits, governments, agricultural employers under $5M in in-state sales, single retail food establishments and construction companies.",
+      fees:"Dues vary by material and recyclability, with eco-modulation for design, recycled content and circularity. Penalties run $5,000 to $20,000 plus $6,000 a day depending on severity.",
+      time:[["Jun 1, 2023","PRO formed and notified to CDPHE"],["Jul 1, 2025","PRO participation required to sell in state"],["Jan 1, 2026","First annual producer responsibility dues"],["2030 onward","Collection, recycling and recycled-content targets take effect"]]},
+
+    ME:{s:"adopted",law:"LD 1541",pill:"Adopted (LD 1541, 2021)",url:"https://www.mainelegislature.org/legis/bills/getPDF.asp?paper=HP1146&item=11&snum=130",
+      short:"First packaging EPR law in the US, run through a state stewardship organization.",
+      when:"Contract +1 year: Comply or stop selling",
+      lede:"The first packaging EPR law in the US. Maine runs its program through a state-contracted stewardship organization rather than a producer-run PRO, and the fees reimburse municipalities.",
+      covered:"Packaging materials only: paper, plastic, glass, metal, cartons, flexible foam and rigid packaging. Long-term protective packaging for durable goods and some hazardous packaging are excluded.",
+      exempt:"Under $2M gross annual revenue, rising to $5M for the program's first three years; under one ton of packaging used in state; salvage and liquidation businesses over 50% of revenue; the first 15 tons of perishable food packaging. Nonprofits are excluded outright.",
+      fees:"Payments vary by material and recyclability. Low-volume producers pay a capped flat fee of no more than $500 a ton and $7,500 a year. Penalties are set by the DEP case by case.",
+      time:[["Dec 31, 2023","DEP rulemaking and RFP to select a stewardship organization"],["Contract +180 days","First annual producer payment due"],["Contract +1 year","Comply or stop selling covered products in Maine"],["Feb 15, 2025","DEP begins annual reporting"]]},
+
+    MD:{s:"adopted",law:"SB 901",pill:"Adopted (SB 901, 2025)",url:"https://legiscan.com/MD/text/SB901/2025",
+      short:"Packaging and paper products, with obligations phasing in through 2030.",
+      when:"Jul 1, 2026: PRO registration filed",
+      lede:"One of the broader laws enacted so far, covering packaging and paper products, with obligations phasing in through 2030.",
+      covered:"Packaging materials and paper products, with carve-outs for non-consumer packaging, medical and other hazardous packaging.",
+      exempt:"Under one ton of covered material introduced in state or under $2M global gross revenue, plus nonprofits, government entities and single-location retailers.",
+      fees:"Eco-modulated, with higher fees for low-recyclability or low-recycled-content materials. Fees must cover the PRO and reimburse municipalities, 70% in 2028 rising to 90% in 2030. Penalties $5,000 to $20,000 daily; PROs missing targets face up to $250,000.",
+      time:[["Jun 30, 2025","State approves a single PRO"],["Jul 1, 2026","PRO files annual registration with producer, brand and material lists"],["Jul 1, 2027","State publishes recyclable and compostable materials list"],["Jul 1, 2028","Five-year producer responsibility plan due"],["Jul 1, 2029","Annual producer reporting begins"],["Jul 1, 2030","Municipal reimbursement reaches 90%"]]},
+
+    WA:{s:"adopted",law:"SB 5284",pill:"Adopted (SB 5284, 2025)",url:"https://lawfilesext.leg.wa.gov/biennium/2025-26/Pdf/Bills/Senate%20Passed%20Legislature/5284-S2.PL.pdf",
+      short:"Consumer packaging in all materials, plus paper products sold to consumers.",
+      when:"Mar 1, 2026: PRO registered with Ecology",
+      lede:"Adopted in 2025 and phasing in from 2026, covering consumer packaging in all materials plus paper products.",
+      covered:"Consumer packaging in all materials and paper products sold for personal, non-commercial use. Carve-outs include pharmaceutical and infant formula packaging, hazardous materials, and packaging already recycled at 65%+ in commercial settings.",
+      exempt:"Under one ton introduced and under $5M global gross revenue, qualifying agricultural employers, nonprofits and government agencies.",
+      fees:"Set by the PRO and eco-modulated to reward recyclable design, source reduction and recycled content. Penalties from $1,000 a day for first violations up to $10,000 a day; retailers carrying non-compliant brands face twice the value of covered materials sold, or $500, whichever is greater.",
+      time:[["Jan 1, 2026","Appoint a PRO for covered packaging and paper"],["Mar 1, 2026","PRO registered with the Department of Ecology"],["Oct 1, 2028","PRO submits its first five-year plan"],["Mar 1, 2029","Non-members may no longer sell covered materials"],["Jul 1, 2031","First annual report, including an independent financial audit"]]},
+
+    MN:{s:"adopted",law:"HF 3911",pill:"Adopted (HF 3911, 2024)",url:"https://www.revisor.mn.gov/bills/93/2024/0/HF/3911/versions/4/pdf/",
+      short:"Packaging Waste and Cost Reduction Act, phasing in through 2032.",
+      when:"Jul 1, 2025: PRO membership required",
+      lede:"The Packaging Waste and Cost Reduction Act, phasing in through 2032, when every covered material must be reusable, refillable or on the approved list.",
+      covered:"Packaging and paper products, with carve-outs for business-to-business-only packaging and certain hazardous materials packaging.",
+      exempt:"Under one ton in state or under $2M global gross revenue, nonprofits, government entities, and producers already meeting recycled-content targets.",
+      fees:"Eco-modulated by amount and volume of covered material; reusables are charged once on entry to market. Revenue covers service provider reimbursement, PRO costs and a reserve. Penalties $25,000 to $100,000 a day.",
+      time:[["Jan 1, 2025","Appoint and join a PRO"],["Jul 1, 2025","PRO membership required to sell covered materials"],["Jul 1, 2028","State provides recyclable and compostable lists to PROs"],["Jan 1, 2029","Written agreement under an approved stewardship plan required"],["Apr 1, 2029","First annual report, then annually"],["Feb 1, 2031","Service provider reimbursement reaches 90%"],["Jan 1, 2032","All covered materials reusable, refillable or on the approved list"]]},
+
+    NY:{s:"progress",law:"A1749/S1464",pill:"In Progress (A1749/S1464)",url:"https://www.nysenate.gov/legislation/bills/2025/S1464",
+      short:"Would require PRO registration within 18 months, with escalating reduction and recycling targets.",
+      when:"18 months after enactment: Register with PRO",
+      lede:"Moving through the legislature and one of the likeliest to pass. As drafted, producers register with a PRO within 18 months of enactment.",
+      covered:"Packaging and paper products, as drafted.",
+      exempt:"Thresholds are still open while the bill moves.",
+      fees:"Penalties of up to $1,000 per day per violation as drafted.",
+      time:[["Enactment +18 months","Register with a PRO"],["Over 12 years","Packaging reduction targets of 10% to 30%"],["By material type","Recycling rates of 25% to 75%"]]},
+
+    MA:{s:"progress",law:"H.926",pill:"In Progress (H.926)",url:"https://malegislature.gov/Bills/194/H926",
+      short:"Would run through a state-contracted PRO, with penalties up to $100,000 a day.",
+      when:"PRO selection +1 year: Register with PRO",
+      lede:"Would run through a state-contracted nonprofit PRO, with the steepest penalties of any bill currently in play.",
+      covered:"Packaging and paper products, as drafted.",
+      exempt:"Thresholds are still open while the bill moves.",
+      fees:"Civil penalties of up to $100,000 per day per product line as drafted.",
+      time:[["PRO selection +1 year","Register with the state-contracted PRO"],["Over 10 years","Packaging reduction of 10% to 50% by weight"],["5 / 8 / 12 years","Recycling rates of 30%, then 50%, then 70%"]]},
+
+    NJ:{s:"progress",law:"S3398",pill:"In Progress (S3398)",url:"https://njleg.state.nj.us/bill-search/2024/S3398/bill-text?f=S3500&n=3398_U1",
+      short:"Would make all packaging recyclable or compostable by 2034, with a 65% recycling rate by 2036.",
+      when:"Jan 1, 2034: All packaging recyclable",
+      lede:"Cleared one chamber. As drafted, all packaging must be recyclable or compostable by 2034 and hit a 65% recycling rate by 2036.",
+      covered:"Packaging and paper products, as drafted, with single-use plastic reduction targets.",
+      exempt:"Thresholds are still open while the bill moves.",
+      fees:"Penalties of $5,000 to $10,000 per violation per day as drafted.",
+      time:[["Enactment +1 year","Join the single state-approved PRO"],["Over 10 years","Single-use plastic source reduction of 10% to 50%"],["Jan 1, 2034","All packaging recyclable or compostable"],["Jan 1, 2036","65% recycling rate"]]},
+
+    HI:{s:"assessed",law:"Act 103",pill:"Being assessed (Act 103, 2025)",url:"https://legiscan.com/HI/text/HB750/id/3067115",
+      short:"Funding a statewide needs assessment before writing any producer mandate.",
+      when:"Dec 31, 2028: Findings due to legislature",
+      lede:"Hawaii skipped the mandate and funded a study first, so producer obligations are still years out.",
+      covered:"Nothing yet. The state is assessing what a program would cover before legislating.",
+      exempt:"Not applicable yet.",
+      fees:"None yet. The act appropriates $1M to the Department of Health for the assessment.",
+      time:[["May 2025","$1M appropriated for a statewide EPR needs assessment"],["Dec 31, 2028","Findings and any proposed legislation due to the legislature"]]},
+
+    IL:{s:"assessed",law:"Needs assessment",pill:"Being assessed",url:"",
+      short:"Studying a packaging EPR program \u2014 no producer obligations yet.",
+      when:"",
+      lede:"The state is running a packaging EPR needs assessment. Nothing is enacted, so there is no registration or reporting duty today.",
+      covered:"Not yet defined. Scope is part of what the assessment is meant to settle.",
+      exempt:"Not applicable yet.",fees:"None yet.",time:[]},
+
+    TN:{s:"assessed",law:"Needs assessment",pill:"Being assessed",url:"",
+      short:"Studying a packaging EPR program \u2014 no producer obligations yet.",
+      when:"",
+      lede:"The state is running a packaging EPR needs assessment. Nothing is enacted, so there is no registration or reporting duty today.",
+      covered:"Not yet defined. Scope is part of what the assessment is meant to settle.",
+      exempt:"Not applicable yet.",fees:"None yet.",time:[]},
+
+    DE:{s:"assessed",law:"Needs assessment",pill:"Being assessed",url:"",
+      short:"Studying a packaging EPR program \u2014 no producer obligations yet.",
+      when:"",
+      lede:"The state is running a packaging EPR needs assessment. Nothing is enacted, so there is no registration or reporting duty today.",
+      covered:"Not yet defined. Scope is part of what the assessment is meant to settle.",
+      exempt:"Not applicable yet.",fees:"None yet.",time:[]}
+  };
+
+  var CLOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V10M9.5 3h5M12 3v2.5"/></svg>';
+
+  var NS='http://www.w3.org/2000/svg';
+  var root=document.getElementById('eprmap');
+  var svg=document.getElementById('eprmap-svg');
+  var fig=document.getElementById('eprmap-figure');
+  var hover=document.getElementById('eprmap-hover');
+  var card=document.getElementById('eprmap-card');
+  var seg1=document.getElementById('seg1'), seg2=document.getElementById('seg2'), seg3=document.getElementById('seg3');
+  var arrow=document.getElementById('arrow');
+  var detail=document.getElementById('eprmap-detail');
+  var hint=document.getElementById('eprmap-hint');
+  var qbox=document.getElementById('eprmap-search');
+  var q=document.getElementById('eprmap-q');
+  var groups={}, filter='all', query='', enterT=null, leaveT=null, shown=null;
+
+  function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e;}
+  function stat(c){return DATA[c]?DATA[c].s:'none';}
+  function nm(c){return GEO[c]?GEO[c].n:c;}
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+  function compact(){return window.matchMedia('(max-width:700px)').matches;}
+  function touch(){return window.matchMedia('(hover:none),(pointer:coarse)').matches||compact();}
+  var picker=document.getElementById('eprmap-picker');
+
+  Object.keys(GEO).sort(function(a,b){return (DATA[a]?1:0)-(DATA[b]?1:0);}).forEach(function(code){
+    var g=el('g',{class:'state','data-c':code,tabindex:'0',role:'button'});
+    g.setAttribute('aria-label',nm(code)+': '+LABEL[stat(code)]);
+    var p=el('path',{class:'st',d:GEO[code].d});
+    p.setAttribute('data-s',stat(code));
+    g.appendChild(p);
+    g.addEventListener('mouseenter',function(){if(!touch())queue(code);});
+    g.addEventListener('mouseleave',function(){if(!touch())dismiss();});
+    g.addEventListener('click',function(e){e.stopPropagation();pick(code);});
+    g.addEventListener('focus',function(){queue(code,true);});
+    g.addEventListener('blur',dismiss);
+    g.addEventListener('keydown',function(e){
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(code);}
+    });
+    groups[code]=g;
+    svg.appendChild(g);
+  });
+
+  // one entry point for a deliberate selection: card + detail, on any device
+  function pick(code){
+    clearTimeout(leaveT); clearTimeout(enterT);
+    place(code);
+    hover.classList.add('on');
+    openDetail(code);
+    syncPicker(code);
+  }
+  function clearPick(){
+    dismiss();
+    detail.hidden=true;
+    syncPicker(null);
+  }
+  svg.addEventListener('click',function(){if(touch())clearPick();});
+
+  function syncPicker(code){
+    if(!picker) return;
+    picker.querySelectorAll('.eprmap-pick').forEach(function(b){
+      b.setAttribute('aria-pressed',String(b.getAttribute('data-c')===code));
+    });
+  }
+
+  // tap strip: the small states are impossible to hit accurately on a phone
+  ['CA','OR','WA','CO','MN','ME','MD','NY','MA','NJ','CT','RI','DE','HI'].forEach(function(c){
+    if(!DATA[c]) return;
+    var b=document.createElement('button');
+    b.type='button'; b.className='eprmap-pick';
+    b.setAttribute('data-c',c); b.setAttribute('data-s',stat(c)); b.setAttribute('aria-pressed','false');
+    b.innerHTML='<i></i>'+esc(nm(c));
+    b.addEventListener('click',function(){pick(c);});
+    picker.appendChild(b);
+  });
+
+  function queue(code,now){
+    clearTimeout(leaveT); clearTimeout(enterT);
+    if(shown===code){hover.classList.add('on');return;}
+    enterT=setTimeout(function(){place(code);},now?0:90);
+  }
+  function dismiss(){
+    clearTimeout(enterT);
+    hover.classList.remove('on');
+    leaveT=setTimeout(function(){hover.hidden=true;shown=null;},260);
+  }
+
+  function place(code){
+    var d=DATA[code], s=stat(code), bare=!d;
+
+    card.setAttribute('data-s',s);
+    card.className='eprmap-card'+(bare?' name-only':'');
+    hover.classList.toggle('bare',bare);
+    card.innerHTML = bare
+      ? '<h4>'+esc(nm(code))+'</h4>'
+      : '<h4>'+esc(nm(code))+'</h4>'
+        +'<span class="eprmap-pill">'+esc(d.pill)+'</span>'
+        +'<p>'+esc(d.short)+'</p>'
+        +(d.when?'<p class="eprmap-when">'+CLOCK+'<span>'+esc(d.when)+'</span></p>':'');
+
+    hover.hidden=false;
+    shown=code;
+
+    if(compact()){
+      root.classList.add('compact');
+      requestAnimationFrame(function(){hover.classList.add('on');});
+      return;
+    }
+    root.classList.remove('compact');
+
+    // anchor on the drawn shape itself, so any scaling of the svg still lines up
+    var figR=fig.getBoundingClientRect();
+    var pR=groups[code].querySelector('path').getBoundingClientRect();
+    var ax=pR.left+pR.width/2-figR.left, ay=pR.top+pR.height/2-figR.top;
+    var H=figR.height, pad=8;
+    var cw=card.offsetWidth, ch=card.offsetHeight;
+    var cb=parseFloat(getComputedStyle(card).fontSize)||11;
+    var gap = bare ? cb*1.6 : cb*4;
+
+    // the card stays inside the map column
+    var minX=pad, maxX=figR.width-cw-pad;
+
+    var right = (ax+gap+cw) <= maxX || (ax-gap-cw) < minX;
+    var cx = right ? ax+gap : ax-gap-cw;
+    cx = Math.max(minX, Math.min(cx, maxX));
+    var cy = Math.max(pad, Math.min(ay-ch/2, H-ch-pad));
+    card.style.left=cx+'px'; card.style.top=cy+'px';
+
+    if(bare) return requestAnimationFrame(function(){hover.classList.add('on');});
+
+    var jx = right ? cx : cx+cw;                 // card edge facing the state
+    var jy = cy+ch/2;
+    var ex = ax+(jx-ax)/2;                       // elbow, halfway across the gap
+
+    setSeg(seg1,'h',ax,ex,ay,right?'left':'right');
+    setSeg(seg2,'v',ay,jy,ex,jy>ay?'top':'bottom');
+    setSeg(seg3,'h',ex,jx,jy,right?'left':'right');
+
+    arrow.className='eprmap-arrow '+(right?'left':'right');
+    arrow.style.left=(right?jx-10:jx+2)+'px';
+    arrow.style.top=(jy-6)+'px';
+
+    requestAnimationFrame(function(){hover.classList.add('on');});
+  }
+
+  function setSeg(node,axis,a,b,fixed,origin){
+    var lo=Math.min(a,b), len=Math.abs(b-a);
+    if(axis==='h'){
+      node.style.left=lo+'px'; node.style.top=fixed+'px'; node.style.width=len+'px';
+    }else{
+      node.style.left=fixed+'px'; node.style.top=lo+'px'; node.style.height=len+'px';
+    }
+    node.style.transformOrigin=origin;
+  }
+
+  function openDetail(code){
+    var d=DATA[code], s=stat(code);
+    if(!d) return;                                // no-activity states show a name only
+    detail.setAttribute('data-s',s);
+    detail.hidden=false;
+    var facts='<dl class="eprmap-facts">'
+      +'<dt>Covered products</dt><dd>'+esc(d?d.covered:'None. No program in place.')+'</dd>'
+      +'<dt>Exemptions</dt><dd>'+esc(d?d.exempt:'Not applicable.')+'</dd>'
+      +'<dt>Fees and penalties</dt><dd>'+esc(d?d.fees:'None.')+'</dd></dl>';
+    var right = d&&d.time.length
+      ? '<ul class="eprmap-time">'+d.time.map(function(t){return '<li><b>'+esc(t[0])+'</b><span>'+esc(t[1])+'</span></li>';}).join('')+'</ul>' : '';
+    var law = d ? (d.url?'<a href="'+d.url+'" target="_blank" rel="noopener">'+esc(d.law)+'</a>':esc(d.law))+'. ' : '';
+    detail.innerHTML='<div><button class="eprmap-close" type="button" aria-label="Close">\u00d7</button>'
+      +'<h3>'+esc(nm(code))+'</h3>'
+      +'<span class="eprmap-badge">'+esc(d?d.pill:'No Activity')+'</span>'
+      +'<p class="eprmap-lede">'+law+esc(d?d.lede:'Producers selling only into this state have no registration or reporting duty today.')+'</p>'
+      +facts+'</div><div>'+right+'</div>';
+    detail.querySelector('.eprmap-close').addEventListener('click',function(){detail.hidden=true;});
+    if(compact()) setTimeout(function(){
+      (hover.hidden?detail:card).scrollIntoView({behavior:'smooth',block:'center'});
+    },140);
+  }
+
+  function inFilter(c){
+    if(filter==='all') return true;
+    if(filter==='progress') return stat(c)==='progress'||stat(c)==='assessed';
+    return stat(c)===filter;
+  }
+
+  function apply(){
+    Object.keys(groups).forEach(function(c){
+      var g=groups[c];
+      var passF = inFilter(c);
+      var passQ = !query||nm(c).toLowerCase().indexOf(query)>-1;
+      g.classList.toggle('muted',!(passF&&passQ));
+      g.classList.toggle('hit',!!(query&&nm(c).toLowerCase().indexOf(query)===0&&passF));
+    });
+    var n=Object.keys(groups).filter(function(c){
+      return inFilter(c)&&(!query||nm(c).toLowerCase().indexOf(query)>-1);
+    }).length;
+    hint.textContent = query
+      ? (n?n+' state'+(n>1?'s':'')+' matching \u201c'+query+'\u201d':'No state matches \u201c'+query+'\u201d')
+      : 'Hover a state for status, select it for the full requirements';
+  }
+
+  document.getElementById('eprmap-tabs').addEventListener('click',function(e){
+    var b=e.target.closest('.eprmap-tab'); if(!b) return;
+    filter=b.getAttribute('data-f');
+    this.querySelectorAll('.eprmap-tab').forEach(function(t){t.setAttribute('aria-pressed',String(t===b));});
+    apply();
+  });
+
+  q.addEventListener('input',function(){
+    query=q.value.trim().toLowerCase();
+    qbox.classList.toggle('has-value',!!q.value);
+    apply();
+    var exact=Object.keys(groups).filter(function(c){return nm(c).toLowerCase()===query;});
+    if(exact.length) pick(exact[0]);
+  });
+  qbox.querySelector('.eprmap-clear').addEventListener('click',function(){
+    q.value='';query='';qbox.classList.remove('has-value');apply();q.focus();
+  });
+
+  window.addEventListener('resize',function(){
+    if(shown&&!hover.hidden) place(shown);
+  });
+
+  var slider=document.getElementById('eprmap-slider');
+  function navState(){
+    if(!slider) return;
+    var max=picker.scrollWidth-picker.clientWidth-1;
+    slider.querySelectorAll('.eprmap-nav').forEach(function(b){
+      var back=b.getAttribute('data-dir')==='-1';
+      b.disabled = back ? picker.scrollLeft<=0 : picker.scrollLeft>=max;
+    });
+  }
+  if(slider){
+    slider.querySelectorAll('.eprmap-nav').forEach(function(b){
+      b.addEventListener('click',function(){
+        picker.scrollBy({left:Number(b.getAttribute('data-dir'))*picker.clientWidth*.7,behavior:'smooth'});
+      });
+    });
+    picker.addEventListener('scroll',navState);
+    window.addEventListener('resize',navState);
+    setTimeout(navState,0);
+  }
+
+  document.querySelectorAll('.eprmap-legend [data-n]').forEach(function(sp){
+    var s=sp.getAttribute('data-n');
+    sp.textContent='('+Object.keys(GEO).filter(function(c){return stat(c)===s;}).length+')';
+  });
+
+  apply();
+})();
+</script>
+</body>
+</html>
